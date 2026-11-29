@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "software_version": "0.4.0-dev",
+  "variable": "T2M",
+  "start_month": "1995-01",
+  "end_month": "2024-12",
+  "input_file_count": 360,
+  "selected_cells": 398,
+  "fitted_cells": 398,
+  "bounds": {
+    "south": 41.681415095000034,
+    "north": 56.86170460100004,
+    "west": -95.15531744199996,
+    "east": -74.34347167199996
+  },
+  "minimum_complete_years": 10,
+  "requested_hac_lag": null,
+  "boundary_file": "boundary.geojson",
+  "boundary_feature": "Ontario",
+  "selection": "Grid-cell centres in inclusive bounds, optionally covered by the boundary; polygon edges included, hole interiors excluded.",
+  "annual_aggregation": "Calendar-day weighted; 12 valid months required; no imputation.",
+  "method": "Per-cell OLS and approximate Newey-West HAC / Student-t inference, as in single-point analysis.",
+  "warnings": [
+    "Exploratory estimates; not causal attribution or forecasts.",
+    "Point selection is not area clipping, land masking, or a province-wide average.",
+    "Per-cell intervals and p-values are approximate and not adjusted for multiple comparisons.",
+    "Boundary simplification can change selection near borders; input source identity is user supplied."
+  ],
+  "boundary_attribution_file": "boundary.source.json",
+  "map": {
+    "file": "regional-trend.svg",
+    "geometry": "cell centres",
+    "projection": "Local equirectangular at midpoint latitude",
+    "colour_scale": "Symmetric around zero, run-specific extent",
+    "uncertainty_marker": "Dark outline when approximate 95% HAC interval includes zero"
+  }
+}

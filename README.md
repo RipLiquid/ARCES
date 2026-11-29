@@ -3,15 +3,15 @@
 **Analysis of Regional Change in Earth Systems**
 
 A C++20 tool for extracting NASA MERRA-2 temperature records, building monthly and
-annual time series, and estimating environmental trends at a selected grid location.
+annual time series, and mapping environmental trends at selected grid locations
+or across a region.
 
 Inspired by the [NASA Space Apps Earth System Trend Detective challenge](https://www.spaceappschallenge.org/2026/challenges/earth-system-trend-detective/).
 ARCES is an independent project, not affiliated with or endorsed by NASA.
 
 ## What works now
 
-The **0.3.0 development milestone** implements the path from monthly NetCDF data
-through trend analysis:
+Version **0.4.0** covers monthly NetCDF data through regional trend maps:
 
 - Read `T2M` at the nearest latitude-longitude grid location.
 - Decode supported time metadata and export dated CSV records.
@@ -24,13 +24,32 @@ through trend analysis:
 - Report approximate 95% HAC confidence intervals, approximate p-values, fit quality,
   and a residual-correlation diagnostic.
 - Export CSV/JSON plus an offline HTML report and SVG chart.
+- Select multiple grid-cell centres using geographic bounds or an Ontario polygon.
+- Export per-cell trends, coverage and selected centres as CSV/JSON/GeoJSON.
+- Generate a static regional SVG map and an offline HTML report.
 - Test the entire pipeline with synthetic data; no NASA account is needed for tests.
 
-Regional reading, per-cell trends and Ontario cell-centre selection are now available
-in **0.4.0-dev**. See [regional analysis](docs/REGIONAL.md) for commands, outputs,
-boundary attribution and limitations. A static SVG trend map and offline regional
-report are included. Interactive maps remain future work. This development
-milestone does not calculate a province-wide average.
+See [regional analysis](docs/REGIONAL.md) for commands, boundary attribution and
+limitations. Interactive maps remain future work. ARCES does not calculate a
+province-wide average or correct per-cell inference for multiple comparisons.
+
+## Ontario case study: 1995–2024
+
+The [Ontario example](examples/ontario-1995-2024/README.md) analyzes 360 monthly
+MERRA-2 files at **398 selected grid centres**, each with 30 complete years.
+It includes the map, per-cell statistics, boundary provenance and an offline report.
+These are grid-cell estimates, not a single Ontario-wide warming rate.
+
+![Ontario cell-centre temperature trends, 1995–2024](examples/ontario-1995-2024/regional-trend.svg)
+
+After downloading the monthly files, regenerate the analysis with:
+
+```powershell
+.\scripts\ontario.ps1 -InputDirectory "C:\path\to\monthly-files"
+```
+
+The helper builds/tests Release and writes a new results folder. It does not
+download NASA data. See the case study for data requirements and interpretation.
 
 ## Quick start: Windows
 
@@ -178,7 +197,7 @@ src/       CLI, NetCDF reader, time conversion, analysis core
 tests/     C++ tests, synthetic data generators, CLI integration tests
 scripts/   Windows build/test and synthetic demo helpers
 docs/      Analysis methods and limitations
-examples/  Synthetic example outputs; not NASA measurements
+examples/  Synthetic demo and documented Toronto/Ontario real-data examples
 tools/     Optional independent Python statistical reference
 ```
 

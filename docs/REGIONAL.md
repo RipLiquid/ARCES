@@ -1,6 +1,6 @@
-# Regional analysis (v0.4.0 development)
+# Regional analysis (v0.4.0)
 
-This milestone reads multiple grid cells, calculates independent per-cell annual
+ARCES reads multiple grid cells, calculates independent per-cell annual
 means and trends, and selects cell centres using an Ontario polygon. Each run also exports a static SVG trend map and an offline HTML report. A
 province-wide average is not calculated.
 
@@ -127,3 +127,19 @@ crosses mark cells with unavailable trends. Unmarked locations are not selected
 cells and should not be interpreted as zero trends. Tooltip titles provide exact
 cell coordinates, complete-year counts and rounded trend/interval values; use CSV
 or GeoJSON for full numeric precision. Boundary holes and islands are retained.
+
+## Regenerate the Ontario case study
+
+```powershell
+.\scripts\ontario.ps1 -InputDirectory "C:\path\to\monthly-files"
+```
+
+The helper builds and tests the chosen configuration (Release by default), then
+uses the bundled boundary and the fixed 1995-01 through 2024-12 case-study window.
+It creates a fresh timestamped output directory under `results/`. You can supply
+`-OutputDirectory` to choose a new destination, `-Configuration Debug` to use Debug,
+or `-SkipBuild` to reuse a previously built executable. The helper never downloads
+NASA data or overwrites an existing result directory.
+
+See the [committed Ontario example](../examples/ontario-1995-2024/README.md) for
+the source, coverage, boundary definition and validation record.

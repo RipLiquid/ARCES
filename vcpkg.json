@@ -1,6 +1,6 @@
 {
   "name": "arces",
-  "version-string": "0.4.0-dev",
+  "version-string": "0.4.0",
   "dependencies": [
     "boost-geometry",
     "nlohmann-json",
