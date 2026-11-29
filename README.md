@@ -51,6 +51,23 @@ After downloading the monthly files, regenerate the analysis with:
 The helper builds/tests Release and writes a new results folder. It does not
 download NASA data. See the case study for data requirements and interpretation.
 
+## GitHub integration (0.5.0 development)
+
+Check the latest stable ARCES release on demand:
+
+```powershell
+.\build\windows-static\Release\arces.exe check-update
+```
+
+This Windows command uses the GitHub Releases REST API to compare versions and
+show release notes and a download-page link. No token is required, and it does not
+download or install updates. It handles offline connections, timeouts, missing
+releases and rate limits. Analysis commands remain offline. See
+[GitHub API integration](docs/GITHUB_INTEGRATION.md) for behavior and privacy details.
+
+Public support: [open an ARCES issue](https://github.com/RipLiquid/ARCES/issues)
+or contact [RipLiquid on GitHub](https://github.com/RipLiquid).
+
 ## Quick start: Windows
 
 Requirements: Visual Studio 2022 Build Tools with C++/Windows SDK, CMake 3.24+,
@@ -184,10 +201,10 @@ Exit code `0` indicates a completed operation; `1` indicates invalid input or fa
 
 ## Testing and project layout
 
-Nine CTest groups cover CLI errors, NetCDF fixture creation/extraction, timestamp
+Ten CTest groups cover CLI errors, NetCDF fixture creation/extraction, timestamp
 conversion, annual/statistical calculations, full multi-file exports, regional reading/trends, and Ontario boundary selection. Within
 those groups are checks for leap years, missing months, duplicates, fill markers,
-packing, output preservation, known trends, independent regression constants, polygon holes/islands, and regional-to-point agreement.
+packing, output preservation, known trends, independent regression constants, polygon holes/islands, regional-to-point agreement, and offline GitHub update-response/version checks.
 
 GitHub Actions builds and tests Debug and Release on Windows. Its job name remains
 **Windows build and test** so it can be required by the main-branch ruleset.

@@ -1,5 +1,20 @@
 # Validation records
 
+## 0.5.0-dev — GitHub API update checker
+
+All ten CTest groups passed locally in Debug and Release. The new offline group
+checks semantic version precedence, stable-release decisions, draft/prerelease
+rejection, missing releases, rate limits, malformed/oversized JSON, safe note
+output and a single injected fetch. CLI checks reject extra arguments before any
+network call. Existing climate-analysis and Ontario export checks still pass.
+
+Live Windows HTTPS checks reached the public GitHub Releases API without a token:
+HTTP 404 was handled before publication, then the published v0.4.0 response was
+parsed successfully. The installed 0.5.0-dev correctly reported being newer than
+v0.4.0 and displayed its release notes and project download-page link. No asset
+files were downloaded or installed. Other network failures are covered through
+injected responses/exceptions rather than by disrupting the local connection.
+
 ## 0.4.0 release preparation
 
 Both Debug and Release builds passed all nine CTest groups. The Ontario helper
