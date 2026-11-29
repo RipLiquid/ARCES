@@ -4,14 +4,22 @@
 
 A C++20 tool for extracting NASA MERRA-2 temperature records, building monthly and
 annual time series, and mapping environmental trends at selected grid locations
-or across a region.
+or across a region. The browser-based Climate Explorer presents the preserved
+Ontario results with interactive maps, annual playback and a case study.
+
+**[Open the live explorer](https://ripliquid.github.io/ARCES/)** ·
+[Read the interactive case study](https://ripliquid.github.io/ARCES/explorer/case-study.html)
+
+Latest stable release: **v0.4.0**. The `main` branch is **0.5.0-dev**, including the
+live Climate Explorer and GitHub release checker. The website is deployed from
+`main`; its publication is separate from a tagged CLI release.
 
 Inspired by the [NASA Space Apps Earth System Trend Detective challenge](https://www.spaceappschallenge.org/2026/challenges/earth-system-trend-detective/).
 ARCES is an independent project, not affiliated with or endorsed by NASA.
 
 ## What works now
 
-Version **0.4.0** covers monthly NetCDF data through regional trend maps:
+The C++ analysis pipeline supports monthly NetCDF data through regional trend maps:
 
 - Read `T2M` at the nearest latitude-longitude grid location.
 - Decode supported time metadata and export dated CSV records.
@@ -31,8 +39,7 @@ Version **0.4.0** covers monthly NetCDF data through regional trend maps:
 
 See [regional analysis](docs/REGIONAL.md) for commands, boundary attribution and
 limitations. The interactive Climate Explorer below uses the committed Ontario
-exports. ARCES does not calculate a
-province-wide average or correct per-cell inference for multiple comparisons.
+exports. ARCES does not calculate a province-wide average or correct per-cell inference for multiple comparisons.
 
 ## Interactive Climate Explorer (0.5.0 development)
 
@@ -56,24 +63,35 @@ and packaging an updated Ontario run. This displays historical climate data.
 [Open the ARCES Climate Explorer](https://ripliquid.github.io/ARCES/).
 
 GitHub Actions validates and publishes only the allowlisted site bundle from
-`main`, using the same GitHub Pages hosting approach as CloudOps. See
+`main`. The live site includes the Earth-orbit branding, blue interface accent,
+optional OLED mode, and the interactive Ontario case study. See
 [deployment and hosting limits](docs/DEPLOYMENT.md), including the response-header
 controls GitHub Pages cannot apply.
 
 ## Website publication
 
-Prepare a separate, allowlisted static bundle for an HTTPS host:
+The **Publish ARCES website** workflow tests the public site, checks dependencies
+and credentials, and deploys its allowlisted artifact to GitHub Pages after
+relevant changes reach `main`. It can also be started manually from Actions.
+The separate **Windows build and test** workflow validates the native CLI.
+
+To prepare a local copy for the GitHub Pages project path:
 
 ```powershell
-python tools/build_site.py
-python tools/check_site_security.py dist
+python tools/build_site.py --output build/pages-preview --base-path /ARCES/
+python tools/check_site_security.py build/pages-preview
 ```
 
-Publish only `dist/`, using a host that enforces the included security headers.
-The build refuses a nonempty output directory. CI checks the bundle, secrets and
-known browser-dependency advisories; it does not deploy. See the
-[security review](docs/SECURITY_REVIEW.md) for all 14 screenshot risk categories,
-test evidence, host requirements and the required post-deployment checks.
+Choose a fresh output directory; the builder refuses a nonempty one. Publish only
+the generated bundle, never the repository root. The default output is `dist/`
+when `--output` is omitted.
+
+GitHub Pages enforces HTTPS, but does **not** apply the generated Cloudflare
+`_headers` file. The HTML content-security policy and script integrity remain
+active; custom anti-framing and other response-header controls are unavailable
+there. See [deployment and hosting limits](docs/DEPLOYMENT.md) and the
+[security review](docs/SECURITY_REVIEW.md). For hosts that honor `_headers`, the
+same builder also supports a root deployment with the default base path `/`.
 
 ## Ontario case study: 1995–2024
 
@@ -248,16 +266,24 @@ conversion, annual/statistical calculations, full multi-file exports, regional r
 those groups are checks for leap years, missing months, duplicates, fill markers,
 packing, output preservation, known trends, independent regression constants, polygon holes/islands, regional-to-point agreement, and offline GitHub update-response/version checks.
 
+Additional Python and Node tests check the explorer's data fidelity, display
+helpers, publication allowlist, browser policies, integrity and project URL paths.
+Gitleaks scans authored files and Git history; OSV checks the bundled Leaflet
+version for known advisories. These are point-in-time checks, not a guarantee of
+zero vulnerabilities.
+
 GitHub Actions builds and tests Debug and Release on Windows. Its job name remains
 **Windows build and test** so it can be required by the main-branch ruleset.
+The independent website workflow validates its static artifact before deployment.
 
 ```text
-src/       CLI, NetCDF reader, time conversion, analysis core
-tests/     C++ tests, synthetic data generators, CLI integration tests
-scripts/   Windows build/test and synthetic demo helpers
-docs/      Analysis methods and limitations
-examples/  Synthetic demo and documented Toronto/Ontario real-data examples
-tools/     Optional independent Python statistical reference
+src/       CLI, NetCDF reader, time conversion, analysis and regional maps
+explorer/  Offline web explorer, case study and bundled map assets
+tests/     Native, browser-display, data-fidelity and publication security tests
+scripts/   Windows build/test, synthetic demo and Ontario analysis helpers
+docs/      Methods, validation, deployment and security review
+examples/  Synthetic demo and preserved Toronto/Ontario real-data results
+tools/     Reference statistics, web packaging, security and live-site checks
 ```
 
 ## Data attribution
@@ -268,4 +294,8 @@ Services Center. https://doi.org/10.5067/AP1B0BA5PD2K
 
 ARCES is licensed under the [MIT License](LICENSE).
 
-NetCDF/HDF5 and Boost Math are external dependencies with their own licenses.
+NetCDF/HDF5, Boost and nlohmann-json have their own licenses. The explorer bundles
+Leaflet (BSD-2-Clause) and Natural Earth context geometry (public domain). Ontario
+boundary data retain the Statistics Canada / geoBoundaries terms recorded in
+[boundary attribution](data/boundaries/README.md); the MIT code license does not
+replace those data licenses.
