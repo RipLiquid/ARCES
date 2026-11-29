@@ -30,8 +30,41 @@ Version **0.4.0** covers monthly NetCDF data through regional trend maps:
 - Test the entire pipeline with synthetic data; no NASA account is needed for tests.
 
 See [regional analysis](docs/REGIONAL.md) for commands, boundary attribution and
-limitations. Interactive maps remain future work. ARCES does not calculate a
+limitations. The interactive Climate Explorer below uses the committed Ontario
+exports. ARCES does not calculate a
 province-wide average or correct per-cell inference for multiple comparisons.
+
+## Interactive Climate Explorer (0.5.0 development)
+
+Open **[ARCES Climate Explorer](explorer/index.html)** locally to explore the
+Ontario record: a dark, pannable map with 398 cell centres, animated annual
+temperatures from 1995–2024, full-period trend/coverage layers, cell charts and CSV
+downloads. Place/coordinate search selects the nearest included grid centre.
+
+```powershell
+Start-Process .\explorer\index.html
+```
+
+Everything needed is bundled, including map geometry and Leaflet. No server,
+API key or internet connection is required. On GitHub, download/clone the repo
+and open this file locally; GitHub's source viewer does not run the application.
+See [explorer documentation](docs/EXPLORER.md) for controls, attribution, limitations
+and packaging an updated Ontario run. This displays historical climate data.
+
+## Website publication
+
+Prepare a separate, allowlisted static bundle for an HTTPS host:
+
+```powershell
+python tools/build_site.py
+python tools/check_site_security.py dist
+```
+
+Publish only `dist/`, using a host that enforces the included security headers.
+The build refuses a nonempty output directory. CI checks the bundle, secrets and
+known browser-dependency advisories; it does not deploy. See the
+[security review](docs/SECURITY_REVIEW.md) for all 14 screenshot risk categories,
+test evidence, host requirements and the required post-deployment checks.
 
 ## Ontario case study: 1995–2024
 

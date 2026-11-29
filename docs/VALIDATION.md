@@ -121,3 +121,37 @@ visually inspected. Synthetic example source paths were made relative for sharin
 The GitHub workflow was updated to run these tests in Debug and Release. It has
 not been pushed or run on GitHub as part of this local update. Local changes are
 on `feature/trend-analysis`; the original pre-update source was backed up separately.
+
+
+## Interactive explorer (0.5.0 development)
+
+The explorer packages the existing Ontario exports without recomputing climate
+statistics. Python tests compare all embedded annual means, slopes, intervals,
+metadata, boundary and checksums with a freshly packaged copy of the committed
+source exports. Additional tests reject duplicate annual rows, mismatched
+coordinates, nonfinite values and invalid completeness; missing years remain null.
+Node tests cover fixed colour domains, null/zero handling, all 11,940 annual
+values, the 336 intervals containing zero and nearest selected-centre search.
+Vendored map assets are checked against their committed SHA-256 manifest.
+
+The original source run remains labelled 0.4.0-dev. No raw-data extraction or new
+HAC validation is claimed by the browser layer.
+
+Browser QA exercised temperature playback and pause, year scrubbing, trend and
+coverage layers, place search and invalid coordinates, point selection/tooltips,
+opacity/boundary/label controls, fullscreen with timeline access, responsive
+phone/desktop layouts and a downloaded 30-row annual CSV. The local HTTP preview
+reported no browser errors. Direct file-URL automation was unavailable in the
+preview browser; the packaged application uses classic local scripts with no
+fetch calls or remote runtime dependencies so it can be opened locally.
+
+
+## Publication security review (2026-11-29)
+
+See `docs/SECURITY_REVIEW.md` for the mapped screenshot risks, research sources,
+review boundaries and residual host checks. Local tests cover publication scope,
+hashes/integrity, CSP, unsafe markup/URLs, prototype keys, HTTP methods and selected
+sensitive paths. Browser checks exercised inert search/query payloads, permitted
+same-origin scripts, blocked inline scripts, and independently blocked framing.
+The map, playback and case-study charts worked with enforced publication policies.
+No production deployment or exhaustive vulnerability certification is claimed.
