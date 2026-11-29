@@ -4,3 +4,16 @@
 /data/raw/
 /vcpkg_installed/
 /results/
+
+__pycache__/
+
+# Publication output and local credentials must stay out of Git.
+/dist/
+/security-reports/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

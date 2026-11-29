@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore 30 years of NASA MERRA-2 annual temperatures and per-cell trends across Ontario. An offline ARCES climate explorer.">
+  <title>ARCES · Climate Explorer</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/leaflet.js"></script>
+  <script defer src="basemap.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#year">Skip to timeline</a>
+  <header class="header">
+    <a class="brand" href="index.html" aria-label="ARCES Climate Explorer home"><img src="icon.svg" alt="" width="44" height="44"><span>ARCES<small>EARTH SYSTEMS / CLIMATE EXPLORER</small></span></a>
+    <nav aria-label="Main navigation"><span class="active">Explorer</span><a href="case-study.html">Case study</a><a href="https://github.com/RipLiquid/ARCES" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <span class="offline">OFFLINE READY</span>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Climate data and selected grid cell">
+      <div class="intro"><span class="eyebrow">THE ONTARIO RECORD</span><h1>A changing<br>climate, in view.</h1><p>Explore annual temperatures and long-term trends across Ontario.</p></div>
+      <form id="search-form" role="search"><label for="search">Find a place or coordinate</label><div class="search-row"><input id="search" list="places" placeholder="Toronto or 43.65, -79.38" autocomplete="off" maxlength="100"><button type="submit" aria-label="Find location">⌕</button></div><datalist id="places"></datalist><p id="search-message" class="search-message" role="status"></p></form>
+      <div class="dataset-summary"><div><strong id="cell-count">398</strong><span>grid centres</span></div><div><strong id="year-count">30</strong><span>years of data</span></div><span class="source-tag">NASA MERRA-2 · T2M</span></div>
+      <section class="cell-detail" aria-labelledby="cell-heading">
+        <div class="section-label"><h2 id="cell-heading">Selected grid centre</h2><span id="cell-id"></span></div>
+        <p id="coordinate" class="coordinate"></p>
+        <div class="value-row"><strong id="cell-value">—</strong><span id="cell-value-label">Annual mean · 2024</span></div>
+        <div class="chart-heading"><h3>Annual temperature</h3><span id="chart-window">1995–2024</span></div>
+        <svg id="chart" viewBox="0 0 300 130" role="img" aria-labelledby="chart-title chart-desc"><title id="chart-title">Selected cell annual temperatures</title><desc id="chart-desc"></desc></svg>
+        <dl class="cell-stats"><div><dt>Trend</dt><dd id="trend-value"></dd></div><div><dt>Approx. 95% HAC interval</dt><dd id="interval-value"></dd></div><div><dt>Complete years</dt><dd id="coverage-value"></dd></div></dl>
+        <p id="uncertainty-note" class="uncertainty-note"></p>
+        <button id="download" class="download">Download this cell’s annual CSV <span aria-hidden="true">↓</span></button>
+      </section>
+      <details class="method"><summary>About the data &amp; methods</summary><p>Annual means require 12 valid months, weighted by calendar days. Missing years are not filled. Trends use OLS with approximate Newey–West HAC intervals.</p><p>Points represent selected grid-cell centres. They are not weather stations, interpolated surfaces, forecasts, or an Ontario-wide average. Per-cell intervals have no multiple-comparison adjustment.</p><p id="provenance"></p><p id="boundary-credit"></p><a href="../docs/EXPLORER.md">Explorer documentation</a></details>
+    </aside>
+    <section class="map-shell" aria-label="Ontario interactive climate map">
+      <div id="map" aria-label="Interactive map. Drag to pan, use plus and minus to zoom. Select a grid point or search for a place."></div>
+      <div class="map-top">
+        <div class="layer-switch" role="group" aria-label="Map data layer"><button data-layer="temperature" aria-pressed="true">Temperature</button><button data-layer="trend" aria-pressed="false">Trend</button><button data-layer="coverage" aria-pressed="false">Coverage</button></div>
+        <button id="layers" class="map-button" aria-expanded="false" aria-controls="layer-options" aria-label="Map display options">☷ <span>Display</span></button>
+      </div>
+      <div id="layer-options" class="layer-options" hidden><label class="oled-option"><input id="oled-mode" type="checkbox" role="switch" aria-describedby="oled-description"> OLED mode<small id="oled-description">True-black backgrounds for OLED displays.</small></label><label><input id="show-boundary" type="checkbox" checked> Ontario boundary</label><label><input id="show-labels" type="checkbox" checked> Place labels</label><label><input id="show-uncertainty" type="checkbox" checked> Outline intervals crossing zero</label><label for="opacity">Point opacity <output id="opacity-value">90%</output></label><input id="opacity" type="range" min="20" max="100" value="90"></div>
+      <div class="map-caption"><span class="eyebrow" id="map-kicker">ANNUAL MEAN TEMPERATURE</span><h2 id="map-title">Ontario <span>2024</span></h2><p id="map-subtitle">A 30-year record, one year at a time.</p></div>
+      <div class="map-tools" role="group" aria-label="Map controls"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><span></span><button id="reset-map" aria-label="Fit Ontario boundary" title="Fit Ontario">⌖</button><button id="fullscreen" aria-label="Enter fullscreen" title="Fullscreen">⛶</button></div>
+      <div class="legend" aria-label="Map legend"><div><strong id="legend-title">Annual mean</strong><span id="legend-unit">°C</span></div><div id="legend-gradient" class="legend-gradient"></div><div class="legend-ticks"><span id="legend-low"></span><span id="legend-middle"></span><span id="legend-high"></span></div><p id="legend-note">One fixed scale across all 30 years.</p><p class="missing-key"><span></span> Missing / unavailable</p></div>
+      <div class="map-footer"><span>NASA MERRA-2 · Historical reanalysis</span><span>Boundary: Statistics Canada / geoBoundaries</span></div>
+      <div id="map-status" class="sr-only" role="status" aria-live="polite"></div>
+    </section>
+    <section class="timeline" aria-label="Annual temperature playback">
+      <div class="timeline-date"><span id="timeline-mode">ANNUAL MEAN</span><strong id="selected-year">2024</strong></div>
+      <button id="play" class="play" aria-label="Play annual temperatures" aria-pressed="false"><span aria-hidden="true">▶</span></button>
+      <div class="scrubber"><label class="sr-only" for="year">Displayed year</label><input id="year" type="range" min="0" max="29" value="29" step="1"><div id="year-ticks" class="year-ticks"></div></div>
+      <label class="speed-label" for="speed">Speed<select id="speed"><option value="1200">0.5×</option><option value="600" selected>1×</option><option value="300">2×</option></select></label>
+    </section>
+  </main>
+  <noscript><p class="fatal">Enable JavaScript to use the climate explorer. The static report is available in examples/ontario-1995-2024/report.html.</p></noscript>
+  <p id="fatal" class="fatal" hidden></p>
+</body>
+</html>

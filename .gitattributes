@@ -1,2 +1,7 @@
 # Keep boundary provenance hashes stable across Windows/Linux checkouts.
 *.geojson -text
+
+# Preserve checksums for generated and third-party explorer assets.
+/explorer/data.js -text
+/explorer/basemap.js -text
+/explorer/vendor/* -text -whitespace

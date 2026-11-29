@@ -4,6 +4,14 @@ ARCES reads multiple grid cells, calculates independent per-cell annual
 means and trends, and selects cell centres using an Ontario polygon. Each run also exports a static SVG trend map and an offline HTML report. A
 province-wide average is not calculated.
 
+## Interactive explorer
+
+The [Climate Explorer](EXPLORER.md) displays the committed Ontario results with
+annual playback, trend/coverage layers and cell details. Open `explorer/index.html`
+locally. To display a new Ontario regional run, package it with
+`python tools/build_explorer.py --input <results-directory>`.
+The C++ regional command continues to export its standalone SVG/HTML report.
+
 ## Build and run
 
 The Windows build helper installs pinned vcpkg dependencies, including Boost.Geometry

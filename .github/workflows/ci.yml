@@ -27,9 +27,40 @@ jobs:
 
     steps:
       - name: Check out ARCES
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check offline explorer data and display helpers
+        run: |
+          python -m unittest discover -s tests -p "test_explorer_package.py"
+          if ($LASTEXITCODE -ne 0) { throw "Explorer data tests failed." }
+          node --test tests/explorer.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw "Explorer display tests failed." }
+          python tools/verify_ontario_example.py
+          if ($LASTEXITCODE -ne 0) { throw "Ontario export verification failed." }
+
+      - name: Check publication security and dependencies
+        run: |
+          python -m unittest discover -s tests -p "test_site_security.py"
+          if ($LASTEXITCODE -ne 0) { throw "Publication security tests failed." }
+          python tools/build_site.py
+          if ($LASTEXITCODE -ne 0) { throw "Publication build failed." }
+          python tools/check_site_security.py dist
+          if ($LASTEXITCODE -ne 0) { throw "Publication audit failed." }
+          python tools/check_web_dependencies.py
+          if ($LASTEXITCODE -ne 0) { throw "Dependency advisory check failed." }
+
+      - name: Scan authored files and Git history for secrets
+        run: |
+          $scanner = Join-Path $env:RUNNER_TEMP "arces-gitleaks.exe"
+          python tools/install_gitleaks.py "$scanner"
+          if ($LASTEXITCODE -ne 0) { throw "Scanner verification failed." }
+          python tools/check_secrets.py --gitleaks "$scanner"
+          if ($LASTEXITCODE -ne 0) { throw "Secret scan failed." }
+          & $scanner dir --redact=100 --no-banner dist
+          if ($LASTEXITCODE -ne 0) { throw "Publication secret scan failed." }
 
       - name: Set up pinned vcpkg
         run: |

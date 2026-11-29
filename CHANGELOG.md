@@ -1,7 +1,16 @@
 # Changelog
 
-## 0.5.0-dev — GitHub release checker
+## 0.5.0-dev — GitHub release checker and Climate Explorer
 
+- Publication-only file allowlist, CSP/security-header configuration, per-script
+  integrity, safe metadata/DOM handling and a documented static-site threat model.
+- Security regression tests, redacted Gitleaks history/worktree scans, OSV browser
+  dependency checks and a post-deployment HTTPS verification command. No deployment.
+- Offline interactive Ontario Climate Explorer with a dark vector basemap,
+  year slider/playback, fixed temperature scale, full-period trend/coverage layers,
+  selected-cell chart, local place/coordinate search, and annual CSV downloads.
+- Deterministic packager preserving the existing Ontario exports and provenance;
+  bundled Leaflet/Natural Earth assets, attribution and offline fidelity tests.
 - Opt-in `arces check-update` command using the public GitHub Releases REST API.
 - Semantic version comparison, stable-release validation, plain-text release notes
   and project release/download links. No automatic downloads or installation.
@@ -27,7 +36,7 @@
 - Published Ontario example with 398 cell-centre trends, source attribution and
   an offline report; one-command regeneration from user-supplied monthly files.
 
-Interactive maps remain future work. This development milestone does not calculate
+This milestone does not calculate
 a province-wide average or perform area clipping or multiple-testing correction.
 
 
