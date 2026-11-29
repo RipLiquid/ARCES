@@ -147,3 +147,15 @@ has been checked. Repeat dependency/advisory checks before releases.
 - [OSV query API](https://google.github.io/osv.dev/post-v1-query/).
 - [Leaflet advisories](https://github.com/Leaflet/Leaflet/security/advisories).
 - [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1).
+
+## Hosting decision addendum (2026-11-29)
+
+After review, the user selected GitHub Pages, matching CloudOps, instead of
+Cloudflare Pages. The early meta CSP, integrity hashes, public-file allowlist and
+security gates remain. GitHub Pages does not apply the Cloudflare `_headers`
+configuration, so the full custom response-header controls are not represented
+as enforced there. In particular, meta CSP cannot prevent framing of this site.
+See `docs/DEPLOYMENT.md` for the explicit hosting tradeoff and the GitHub Pages
+live checker. `tools/check_live_site.py` retains its original strict header
+requirements; `tools/check_live_pages.py` verifies Pages-specific protections and
+reports unavailable response controls, without treating them as present.

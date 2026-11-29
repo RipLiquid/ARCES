@@ -35,6 +35,18 @@ class PublicationSecurityTests(unittest.TestCase):
         for forbidden in (".git", ".vscode", ".env", "src", "tools", "data/raw", "results", "explorer/brand"):
             self.assertFalse((self.output / forbidden).exists())
 
+    def test_project_base_path_in_404(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "site"
+            build_site.build(output, base_path="/ARCES/")
+            self.assertIn('href="/ARCES/explorer/index.html"', (output / "404.html").read_text(encoding="utf-8"))
+            self.assertEqual(security.check(output), len(build_site.PUBLISH_FILES) + len(build_site.GENERATED_FILES))
+
+    def test_unsafe_base_path_is_refused(self):
+        for path in ("https://other.invalid/", "/../", "/ARCES", '/x" onload="x/'):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                build_site.build(Path(self.temp.name) / "invalid", base_path=path)
+
     def test_nonempty_output_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             secret = Path(directory) / ".env"
