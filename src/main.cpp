@@ -1,4 +1,5 @@
 #include "version.hpp"
+#include "update_checker.hpp"
 #include "analysis.hpp"
 #include "netcdf_reader.hpp"
 #include "regional.hpp"
@@ -21,6 +22,7 @@ void usage(std::ostream& out) {
         << "       arces region <input> --boundary <WGS84.geojson> --output <new-directory>\n"
         << "             [--feature NAME] [--south S --north N --west W --east E]\n"
         << "             [--start YYYY-MM] [--end YYYY-MM] [--min-years N] [--hac-lag N]\n"
+        << "       arces check-update\n"
         << "       arces --help | --version\n\n"
         << "Input records must be monthly T2M means in kelvin on a regular latitude-longitude grid.\n"
         << "Analysis exports monthly.csv, annual.csv, gaps.csv, and trend.json.\n"
@@ -137,6 +139,12 @@ int main(int argc, char* argv[]) {
     try {
         if (argc == 2 && std::string(argv[1]) == "--help") { usage(std::cout); return 0; }
         if (argc == 2 && std::string(argv[1]) == "--version") { std::cout << "ARCES " ARCES_VERSION "\n"; return 0; }
+        if (argc > 1 && std::string(argv[1]) == "check-update") {
+            if (argc != 2) throw std::invalid_argument("Usage: arces check-update (no extra arguments).");
+            const auto result=arces::checkForUpdates(ARCES_VERSION,arces::fetchLatestRelease);
+            arces::printUpdateResult(result,std::cout);
+            return 0;
+        }
         if (argc > 1 && std::string(argv[1]) == "region") return region(argc, argv);
         const bool analysisMode = argc > 1 && std::string(argv[1]) == "analyze";
         if ((!analysisMode && argc != 4 && argc != 5) || (analysisMode && argc < 7)) {

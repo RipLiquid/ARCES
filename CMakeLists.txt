@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(ARCES VERSION 0.4.0 LANGUAGES CXX)
+project(ARCES VERSION 0.5.0 LANGUAGES CXX)
 
 find_package(netCDF CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
@@ -22,8 +22,17 @@ target_include_directories(arces_core SYSTEM PRIVATE "${BOOST_MATH_INCLUDE_DIR}"
 target_link_libraries(arces_core PRIVATE netCDF::netcdf nlohmann_json::nlohmann_json)
 arces_warnings(arces_core)
 
+add_library(arces_updates STATIC src/update_checker.cpp src/github_http.cpp)
+target_compile_features(arces_updates PUBLIC cxx_std_20)
+target_include_directories(arces_updates PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(arces_updates PRIVATE nlohmann_json::nlohmann_json)
+if(WIN32)
+    target_link_libraries(arces_updates PRIVATE winhttp)
+endif()
+arces_warnings(arces_updates)
+
 add_executable(arces src/main.cpp)
-target_link_libraries(arces PRIVATE arces_core)
+target_link_libraries(arces PRIVATE arces_core arces_updates)
 arces_warnings(arces)
 
 include(CTest)
@@ -80,4 +89,11 @@ if(BUILD_TESTING)
         "-DBOUNDARY=${CMAKE_CURRENT_SOURCE_DIR}/data/boundaries/ontario.geojson"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/regional_cli.cmake")
     set_tests_properties(regional_cli PROPERTIES FIXTURES_REQUIRED series_data TIMEOUT 120)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(update_checker_test tests/update_checker_test.cpp)
+    target_link_libraries(update_checker_test PRIVATE arces_updates nlohmann_json::nlohmann_json)
+    arces_warnings(update_checker_test)
+    add_test(NAME github_update_checks COMMAND update_checker_test)
 endif()

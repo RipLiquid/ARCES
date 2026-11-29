@@ -71,3 +71,5 @@ expect_error(
     "Could not open file:"
     "${missing_file}" 43.65 -79.38
 )
+# Argument validation must finish before attempting any network request.
+expect_error("Update checker extra arguments" "Usage: arces check-update" check-update unexpected)

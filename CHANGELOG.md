@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0-dev — GitHub release checker
+
+- Opt-in `arces check-update` command using the public GitHub Releases REST API.
+- Semantic version comparison, stable-release validation, plain-text release notes
+  and project release/download links. No automatic downloads or installation.
+- Native Windows HTTPS transport with certificate verification, phase timeouts,
+  bounded response reads, redirect limits and rate-limit/error handling.
+- Offline response/version tests and public GitHub support documentation.
+
+
 ## 0.4.0 — Regional analysis and static map
 
 - Shared point/regional NetCDF validation and decoding; one open per input file.
