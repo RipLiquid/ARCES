@@ -51,6 +51,15 @@ and open this file locally; GitHub's source viewer does not run the application.
 See [explorer documentation](docs/EXPLORER.md) for controls, attribution, limitations
 and packaging an updated Ontario run. This displays historical climate data.
 
+## Live website
+
+[Open the ARCES Climate Explorer](https://ripliquid.github.io/ARCES/).
+
+GitHub Actions validates and publishes only the allowlisted site bundle from
+`main`, using the same GitHub Pages hosting approach as CloudOps. See
+[deployment and hosting limits](docs/DEPLOYMENT.md), including the response-header
+controls GitHub Pages cannot apply.
+
 ## Website publication
 
 Prepare a separate, allowlisted static bundle for an HTTPS host:

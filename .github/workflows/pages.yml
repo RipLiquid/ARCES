@@ -1,0 +1,86 @@
+name: Publish ARCES website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'explorer/**'
+      - 'examples/ontario-1995-2024/**'
+      - 'data/boundaries/**'
+      - 'docs/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'LICENSE'
+      - '.gitattributes'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate public website
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out reviewed main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Test website and preserved data
+        run: |
+          python -m unittest discover -s tests -p "test_*.py"
+          if ($LASTEXITCODE -ne 0) { throw "Website tests failed." }
+          node --test tests/explorer.test.cjs
+          if ($LASTEXITCODE -ne 0) { throw "Display tests failed." }
+          python tools/verify_ontario_example.py
+          if ($LASTEXITCODE -ne 0) { throw "Scientific export checks failed." }
+      - name: Build and audit only public files
+        run: |
+          python tools/build_site.py --base-path /ARCES/
+          if ($LASTEXITCODE -ne 0) { throw "Website build failed." }
+          python tools/check_site_security.py dist
+          if ($LASTEXITCODE -ne 0) { throw "Publication audit failed." }
+          python tools/check_web_dependencies.py
+          if ($LASTEXITCODE -ne 0) { throw "Dependency check failed." }
+      - name: Verify secrets are absent
+        run: |
+          $scanner = Join-Path $env:RUNNER_TEMP "arces-pages-gitleaks.exe"
+          python tools/install_gitleaks.py "$scanner"
+          if ($LASTEXITCODE -ne 0) { throw "Scanner verification failed." }
+          python tools/check_secrets.py --gitleaks "$scanner"
+          if ($LASTEXITCODE -ne 0) { throw "Source secret scan failed." }
+          & $scanner dir --redact=100 --no-banner dist
+          if ($LASTEXITCODE -ne 0) { throw "Public artifact secret scan failed." }
+      - name: Upload the validated Pages artifact
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: dist
+          retention-days: 1
+
+  deploy:
+    name: Deploy GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy validated artifact
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

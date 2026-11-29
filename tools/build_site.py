@@ -56,7 +56,9 @@ def protected_html(text):
     raise ValueError("Publishable HTML must declare its encoding")
 
 
-def build(output, source_root=ROOT):
+def build(output, source_root=ROOT, base_path="/"):
+    if not re.fullmatch(r"/(?:[A-Za-z0-9_.-]+/)*", base_path) or any(part in (".", "..") for part in base_path.split("/")):
+        raise ValueError("Base path must be an absolute, trailing-slash project path")
     output = Path(output)
     if output.is_symlink() or output.exists() and (not output.is_dir() or any(output.iterdir())):
         raise ValueError("Output must be a new or empty directory; choose a fresh path.")
@@ -94,13 +96,13 @@ def build(output, source_root=ROOT):
         target.write_text(text, encoding="utf-8", newline="\n")
     shell = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>{redirect}</head><body><h1>{title}</h1><p><a href="{link}">{label}</a></p></body></html>'
     (output / "index.html").write_text(protected_html(shell.format(title="ARCES Climate Explorer", redirect='<meta http-equiv="refresh" content="0;url=explorer/index.html">', link="explorer/index.html", label="Open the explorer")), encoding="utf-8")
-    (output / "404.html").write_text(protected_html(shell.format(title="Page not found", redirect="", link="/explorer/index.html", label="Open the explorer")), encoding="utf-8")
+    (output / "404.html").write_text(protected_html(shell.format(title="Page not found", redirect="", link=base_path+"explorer/index.html", label="Open the explorer")), encoding="utf-8")
     headers = "/*\n" + "".join(f"  {key}: {value}\n" for key, value in SECURITY_HEADERS.items())
     headers += "  ! Access-Control-Allow-Origin\n"
     (output / "_headers").write_text(headers, encoding="utf-8", newline="\n")
     files = {str(path.relative_to(output)).replace("\\", "/"): hashlib.sha256(path.read_bytes()).hexdigest()
              for path in sorted(output.rglob("*")) if path.is_file()}
-    manifest = {"schema_version": 1, "publication": "static public Ontario data only", "files": files}
+    manifest = {"schema_version": 1, "base_path": base_path, "publication": "static public Ontario data only", "files": files}
     (output / "site-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8", newline="\n")
     return manifest
 
@@ -108,6 +110,7 @@ def build(output, source_root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
+    parser.add_argument("--base-path", default="/")
     args = parser.parse_args()
-    result = build(args.output)
+    result = build(args.output, base_path=args.base_path)
     print(f"Prepared {len(result['files']) + 1} allowlisted publication files in {args.output}. Not deployed.")

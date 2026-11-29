@@ -76,7 +76,12 @@ def check(root):
         for target in page.links:
             parsed = urlsplit(target)
             if not parsed.scheme and parsed.path:
-                dest = root / unquote(parsed.path.lstrip("/")) if parsed.path.startswith("/") else path.parent / unquote(parsed.path)
+                if parsed.path.startswith("/"):
+                    base_path = manifest.get("base_path", "/")
+                    require(parsed.path.startswith(base_path), "Link escapes the project base path")
+                    dest = root / unquote(parsed.path[len(base_path):])
+                else:
+                    dest = path.parent / unquote(parsed.path)
                 dest.resolve().relative_to(root)
                 require(dest.is_file(), "Missing local target: " + target)
         for target, integrity in page.scripts:
