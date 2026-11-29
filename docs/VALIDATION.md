@@ -1,5 +1,17 @@
 # Validation records
 
+## 0.4.0 release preparation
+
+Both Debug and Release builds passed all nine CTest groups. The Ontario helper
+was exercised against synthetic fixtures. The committed Ontario example passed
+`python tools/verify_ontario_example.py`: 398 centres, 30 annual means per centre,
+independent OLS slopes, map markers, boundary checksum and report links.
+
+The example preserves its original 0.4.0-dev generation metadata. The original
+NetCDF downloads are no longer available in the current local folders, so the
+release preparation validates the saved exports rather than claiming a new
+end-to-end NASA extraction. Historical validation below records the original run.
+
 ## 0.4.0-dev — Regional reader through Ontario selection
 
 On 2026-11-21, all nine CTest groups passed in Debug and Release on Windows/MSVC.

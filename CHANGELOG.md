@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0-dev — Regional analysis and static map
+## 0.4.0 — Regional analysis and static map
 
 - Shared point/regional NetCDF validation and decoding; one open per input file.
 - Inclusive geographic bounds, descending axes and normalized longitudes.
@@ -14,6 +14,8 @@
   markers, approximate-interval outlines, and boundary geometry.
 - Offline regional HTML report with methods, attribution and export links.
 - Reader, boundary, map and end-to-end regional CLI tests.
+- Published Ontario example with 398 cell-centre trends, source attribution and
+  an offline report; one-command regeneration from user-supplied monthly files.
 
 Interactive maps remain future work. This development milestone does not calculate
 a province-wide average or perform area clipping or multiple-testing correction.
