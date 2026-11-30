@@ -2,9 +2,7 @@
 
 **Analysis of Regional Change in Earth Systems**
 
-A C++20 climate-analysis tool with an interactive web explorer. Extract NASA
-MERRA-2 temperatures, calculate annual means and trends, and explore Ontario's
-1995–2024 record across 398 selected grid centres.
+Use the live ARCES explorer to see temperature trends at 398 selected Ontario grid centres from 1995 to 2024. The C++20 CLI extracts temperatures from NASA MERRA-2 and calculates annual means and trends.
 
 **[Live explorer](https://ripliquid.github.io/ARCES/)** ·
 [Case study](https://ripliquid.github.io/ARCES/explorer/case-study.html) ·
