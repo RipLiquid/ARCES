@@ -8,7 +8,7 @@ Use the live ARCES explorer to see temperature trends at 398 selected Ontario gr
 [Case study](https://ripliquid.github.io/ARCES/explorer/case-study.html) ·
 [Latest release](https://github.com/RipLiquid/ARCES/releases/latest)
 
-Download the [latest stable build](https://github.com/RipLiquid/ARCES/releases/latest) to run ARCES on Windows. The `main` branch contains the **0.5.0-dev** source for local builds.
+The [latest stable release](https://github.com/RipLiquid/ARCES/releases/latest) provides source archives for a [Windows build](#build-on-windows). Build from `main` to try **0.5.0-dev**.
 
 ## Features
 
@@ -21,6 +21,8 @@ The Ontario example includes 360 months and 30 complete years per centre. Estima
 ## Build on Windows
 
 Requires Visual Studio 2022 C++ Build Tools/Windows SDK, CMake 3.24+, Git and vcpkg.
+
+For a stable build, check out the tag shown on the release page immediately after `cd ARCES`. For example, run `git switch --detach v0.4.0` before the vcpkg setup.
 
 ```powershell
 git clone https://github.com/RipLiquid/ARCES.git
