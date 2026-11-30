@@ -12,15 +12,11 @@ Download the [latest stable build](https://github.com/RipLiquid/ARCES/releases/l
 
 ## Features
 
-- Point and regional NetCDF extraction with missing-data and coordinate checks.
-- Calendar-day-weighted annual means and OLS trends with approximate HAC intervals.
-- CSV, JSON, GeoJSON, SVG and offline HTML reports.
-- Interactive temperature playback, trend/coverage layers, cell charts and downloads.
-- Offline map assets, optional OLED mode and a Windows GitHub release checker.
+- Extract point and regional temperatures from NetCDF and estimate annual means and trends. See [Methods](docs/METHODS.md) for weighting and uncertainty.
+- Export results as CSV, JSON, GeoJSON, SVG, or offline HTML.
+- Explore temperature playback, coverage, trends, and cell charts. See the [explorer guide](docs/EXPLORER.md) and [deployment guide](docs/DEPLOYMENT.md).
 
-The Ontario example contains 360 monthly records and 30 complete years per centre.
-Results describe grid locations—not weather stations, forecasts or an Ontario-wide
-average. Per-cell intervals are approximate and not adjusted for multiple comparisons.
+The Ontario example includes 360 months and 30 complete years per centre. Estimates describe grid cells. Per-cell intervals are approximate and use no multiple-comparison adjustment.
 
 ## Build on Windows
 
