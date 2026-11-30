@@ -38,19 +38,31 @@ git -C "$env:VCPKG_ROOT" checkout --detach $revision
 
 ## Try it
 
+From the repository root, choose a workflow.
+
+### Synthetic demo
+
+Run the included demo without downloading NASA data.
+
 ```powershell
-# Synthetic demo; no NASA download needed
 .\scripts\demo.ps1
-
-# Analyze your monthly files
-.\build\windows-static\Release\arces.exe analyze "data/raw" 43.65 -79.38 --start 1995-01 --end 2024-12 --output "results/toronto-run"
-
-# Open the bundled explorer locally
-Start-Process .\explorer\index.html
 ```
 
-Use a new output directory for each analysis. Raw NASA files are not included;
-directory discovery is nonrecursive. The synthetic demo is not observed climate data.
+### Analyze local MERRA-2 files
+
+After building the CLI, put monthly files in `data/raw` and use a new output directory for each run. The CLI reads the specified folder directly.
+
+```powershell
+.\build\windows-static\Release\arces.exe analyze "data/raw" 43.65 -79.38 --start 1995-01 --end 2024-12 --output "results/toronto-run"
+```
+
+### Local explorer
+
+Open the bundled explorer with its offline assets.
+
+```powershell
+Start-Process .\explorer\index.html
+```
 
 ## Documentation
 
