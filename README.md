@@ -10,7 +10,7 @@ MERRA-2 temperatures, calculate annual means and trends, and explore Ontario's
 [Case study](https://ripliquid.github.io/ARCES/explorer/case-study.html) ·
 [Latest release](https://github.com/RipLiquid/ARCES/releases/latest)
 
-Stable release: **v0.4.0**. Development branch: **0.5.0-dev**.
+Download the [latest stable build](https://github.com/RipLiquid/ARCES/releases/latest) to run ARCES on Windows. The `main` branch contains the **0.5.0-dev** source for local builds.
 
 ## Features
 
