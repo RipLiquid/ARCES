@@ -1,11 +1,13 @@
 # Changelog
 
-## 0.5.0-dev — GitHub release checker and Climate Explorer
+## 0.5.0 — Climate Explorer and Windows download
 
 - Publication-only file allowlist, CSP/security-header configuration, per-script
   integrity, safe metadata/DOM handling and a documented static-site threat model.
 - Security regression tests, redacted Gitleaks history/worktree scans, OSV browser
-  dependency checks and a post-deployment HTTPS verification command. No deployment.
+  dependency checks and a post-deployment HTTPS verification command.
+- GitHub Pages publishes the validated explorer and Ontario case study.
+- Windows x64 release ZIP with the CLI, license notices, and a SHA-256 checksum.
 - Offline interactive Ontario Climate Explorer with a dark vector basemap,
   year slider/playback, fixed temperature scale, full-period trend/coverage layers,
   selected-cell chart, local place/coordinate search, and annual CSV downloads.
