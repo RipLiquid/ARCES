@@ -64,14 +64,6 @@ Start-Process .\explorer\index.html
 
 ## Documentation
 
-| Topic | Guide |
-| --- | --- |
-| Regional analysis and Ontario boundaries | [Regional guide](docs/REGIONAL.md) |
-| Explorer controls and offline use | [Explorer guide](docs/EXPLORER.md) |
-| Statistics and validation | [Methods](docs/METHODS.md) · [Validation](docs/VALIDATION.md) |
-| Preserved real-data results | [Ontario example](examples/ontario-1995-2024/README.md) |
-| GitHub API update checker | [Integration](docs/GITHUB_INTEGRATION.md) |
-| Publishing and hosting limitations | [Deployment](docs/DEPLOYMENT.md) · [Security review](docs/SECURITY_REVIEW.md) |
 
 GitHub Actions tests the native CLI in Debug and Release. A separate workflow
 validates and publishes the website from `main`. GitHub Pages provides HTTPS but
