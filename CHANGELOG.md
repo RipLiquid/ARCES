@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Annual anomaly layer, chart and CSV export relative to each centre's complete
+  1995–2024 reference, with a fixed zero-centred map scale.
+- ArcGIS Pro toolbox for regional exports with related annual records, time-ready
+  anomaly points, and optional selection boundary in a file geodatabase.
+
 ## 0.5.0 — Climate Explorer and Windows download
 
 - Publication-only file allowlist, CSP/security-header configuration, per-script

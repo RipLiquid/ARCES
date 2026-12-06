@@ -7,10 +7,12 @@ province-wide average is not calculated.
 ## Interactive explorer
 
 The [Climate Explorer](EXPLORER.md) displays the committed Ontario results with
-annual playback, trend/coverage layers and cell details. Open `explorer/index.html`
+annual playback, anomaly, trend and coverage layers, and cell details. Open `explorer/index.html`
 locally. To display a new Ontario regional run, package it with
 `python tools/build_explorer.py --input <results-directory>`.
 The C++ regional command continues to export its standalone SVG/HTML report.
+The [ArcGIS Pro toolbox](ARCGIS_PRO.md) imports these regional exports as a file
+geodatabase with trend points, related annual records and time-enabled mapping fields.
 
 ## Build and run
 

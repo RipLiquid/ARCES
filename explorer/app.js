@@ -6,13 +6,15 @@
     if (!window.L || !window.ARCES || !window.ARCES_DATA || !window.ARCES_BASEMAP) throw new Error("A local explorer asset is missing. Keep the explorer folder and vendor files together.");
     const D = window.ARCES_DATA, C = window.ARCES;
     if (D.schemaVersion !== 1 || !D.cells.length || !D.years.length) throw new Error("Unsupported or empty explorer dataset.");
+    D.cells.forEach(cell => { cell.referenceMean = C.referenceMean(D.years, cell.annual); });
+    const annualLayer = value => value === "temperature" || value === "anomaly";
     let oled = false;
     try { oled = localStorage.getItem("arces-oled-mode") === "true"; } catch { /* Storage may be unavailable for local files. */ }
     document.documentElement.classList.toggle("oled", oled);
     $("oled-mode").checked = oled;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let layer = "temperature", yearIndex = D.years.length - 1, selected = null, timer = null;
-    const ranges = Object.fromEntries(["temperature", "trend", "coverage"].map(key => [key, C.domain(D, key)]));
+    const ranges = Object.fromEntries(["temperature", "anomaly", "trend", "coverage"].map(key => [key, C.domain(D, key)]));
     const places = [
       ["Toronto",43.65,-79.38], ["Ottawa",45.42,-75.70], ["Hamilton",43.26,-79.87],
       ["London",42.98,-81.25], ["Windsor",42.31,-83.04], ["Kingston",44.23,-76.49],
@@ -23,7 +25,10 @@
       ["Chicago",41.88,-87.63], ["Minneapolis",44.98,-93.27], ["Québec",46.81,-71.21],
     ];
     const fmt = (n, digits = 2) => C.valid(n) ? n.toFixed(digits) : "Unavailable";
-    const signed = n => C.valid(n) ? (n > 0 ? "+" : "") + n.toFixed(3) : "Unavailable";
+    const signed = (n, digits = 3) => {
+      const rounded = Number(n.toFixed(digits));
+      return (rounded > 0 ? "+" : "") + rounded.toFixed(digits);
+    };
     const coordinates = cell => `${Math.abs(cell.lat).toFixed(3)}° ${cell.lat < 0 ? "S" : "N"}, ${Math.abs(cell.lon).toFixed(3)}° ${cell.lon < 0 ? "W" : "E"}`;
     $("cell-count").textContent = D.cells.length;
     $("year-count").textContent = D.years.length;
@@ -100,7 +105,9 @@
     function displayValue(cell) {
       const value = C.valueFor(cell,layer,yearIndex);
       if (value === null) return "Unavailable";
-      return layer === "trend" ? `${signed(value)} °C/decade` : layer === "coverage" ? `${value} complete years` : `${fmt(value)} °C`;
+      if (layer === "trend") return `${signed(value)} °C/decade`;
+      if (layer === "coverage") return `${value} complete years`;
+      return `${layer === "anomaly" ? signed(value, 2) : fmt(value)} °C`;
     }
     function updatePoints() {
       const opacity = Number($("opacity").value) / 100;
@@ -117,11 +124,12 @@
     }
     function updateLegend() {
       const range = ranges[layer];
-      $("legend-title").textContent = {temperature:"Annual mean",trend:"Temperature trend",coverage:"Complete annual records"}[layer];
-      $("legend-unit").textContent = {temperature:"°C",trend:"°C / decade",coverage:"years"}[layer];
+      $("legend-title").textContent = {temperature:"Annual mean",anomaly:"Annual anomaly",trend:"Temperature trend",coverage:"Complete annual records"}[layer];
+      $("legend-unit").textContent = {temperature:"°C",anomaly:"°C",trend:"°C / decade",coverage:"years"}[layer];
       $("legend-gradient").style.background = "linear-gradient(to right," + Array.from({length:11},(_,i) => C.color(range[0]+(range[1]-range[0])*i/10,range,layer)).join(",") + ")";
-      ["low","middle","high"].forEach((key,i) => { const tick=range[0]+(range[1]-range[0])*i/2; $("legend-"+key).textContent = layer === "trend" ? tick.toFixed(1) : String(tick); });
+      ["low","middle","high"].forEach((key,i) => { const tick=range[0]+(range[1]-range[0])*i/2; $("legend-"+key).textContent = layer === "trend" ? tick.toFixed(1) : layer === "anomaly" ? signed(tick, 0) : String(tick); });
       $("legend-note").textContent = layer === "temperature" ? `One fixed scale across all ${D.years.length} years.` : layer === "trend" ? "Dark outline: approximate 95% interval includes zero." : "All 12 valid months required per year.";
+      if (layer === "anomaly") $("legend-note").textContent = `Difference from each centre’s ${C.referenceLabel} mean. Same scale across all years.`;
       if (layer === "trend" && !$("show-uncertainty").checked) $("legend-note").textContent = "Interval outlines hidden. See cell details.";
     }
     function svg(tag, attrs, text) {
@@ -132,20 +140,33 @@
     }
     function chart() {
       $("chart").replaceChildren();
-      svg("title",{id:"chart-title"},`Annual temperatures at ${coordinates(selected)}`);
-      svg("desc",{id:"chart-desc"},`Complete annual means, ${D.years[0]} to ${D.years.at(-1)}. Missing years are gaps. Selected year ${D.years[yearIndex]}, ${fmt(selected.annual[yearIndex])} degrees Celsius.`);
-      const values = selected.annual.filter(C.valid);
-      if (!values.length) { svg("text",{x:150,y:70,"text-anchor":"middle",class:"chart-label"},"No complete annual means"); return; }
-      const lo = Math.floor(Math.min(...values)), hi = Math.max(lo + 1, Math.ceil(Math.max(...values)));
+      const anomaly = layer === "anomaly";
+      const heading = anomaly ? "Annual anomaly" : "Annual temperature";
+      const series = anomaly ? D.years.map((_, index) => C.valueFor(selected, layer, index)) : selected.annual;
+      const values = series.filter(C.valid);
+      $("chart-heading").textContent = heading;
+      svg("title",{id:"chart-title"},`${heading} at ${coordinates(selected)}`);
+      const current = series[yearIndex];
+      const description = anomaly ? `Differences from the ${C.referenceLabel} reference mean.` : "Complete annual means.";
+      svg("desc",{id:"chart-desc"},`${description} Missing years are gaps. Selected year ${D.years[yearIndex]}, ${C.valid(current) ? fmt(current) + " degrees Celsius" : "unavailable"}.`);
+      if (!values.length) {
+        svg("text",{x:150,y:70,"text-anchor":"middle",class:"chart-label"},anomaly ? "Reference period incomplete" : "No complete annual means");
+        return;
+      }
+      const lo = anomaly ? ranges.anomaly[0] : Math.floor(Math.min(...values));
+      const hi = anomaly ? ranges.anomaly[1] : Math.max(lo + 1, Math.ceil(Math.max(...values)));
       const x = i => 30 + i / Math.max(1,D.years.length-1) * 258;
       const y = value => 104 - (value-lo)/(hi-lo)*85;
-      [lo,(lo+hi)/2,hi].forEach(value => { svg("line",{x1:30,x2:288,y1:y(value),y2:y(value),class:"chart-grid"}); svg("text",{x:23,y:y(value)+3,"text-anchor":"end",class:"chart-label"},fmt(value,0)+"°"); });
+      [lo,(lo+hi)/2,hi].forEach(value => {
+        svg("line",{x1:30,x2:288,y1:y(value),y2:y(value),class:anomaly && value === 0 ? "chart-zero" : "chart-grid"});
+        svg("text",{x:23,y:y(value)+3,"text-anchor":"end",class:"chart-label"},(anomaly ? signed(value,0) : fmt(value,0))+"°");
+      });
       let path = "", previousValid = false;
-      selected.annual.forEach((value,i) => { if (!C.valid(value)) { previousValid=false; return; } path += `${previousValid ? "L" : "M"}${x(i)},${y(value)} `; previousValid=true; });
+      series.forEach((value,i) => { if (!C.valid(value)) { previousValid=false; return; } path += `${previousValid ? "L" : "M"}${x(i)},${y(value)} `; previousValid=true; });
       svg("path",{d:path,class:"chart-line"});
-      if (C.valid(selected.annual[yearIndex])) {
+      if (C.valid(current)) {
         svg("line",{x1:x(yearIndex),x2:x(yearIndex),y1:15,y2:108,stroke:"#aec5bd","stroke-opacity":.35});
-        svg("circle",{cx:x(yearIndex),cy:y(selected.annual[yearIndex]),r:4,class:"chart-dot"});
+        svg("circle",{cx:x(yearIndex),cy:y(current),r:4,class:"chart-dot"});
       }
       svg("text",{x:30,y:124,class:"chart-label"},D.years[0]);
       svg("text",{x:288,y:124,"text-anchor":"end",class:"chart-label"},D.years.at(-1));
@@ -156,6 +177,10 @@
       $("coordinate").textContent = coordinates(selected);
       $("cell-value").textContent = displayValue(selected);
       $("cell-value-label").textContent = layer === "temperature" ? `Annual mean · ${D.years[yearIndex]}` : layer === "trend" ? `OLS trend · ${D.years[0]}–${D.years.at(-1)}` : "Years with all 12 valid months";
+      if (layer === "anomaly") $("cell-value-label").textContent = `Annual anomaly · ${D.years[yearIndex]}`;
+      $("reference-stat").hidden = layer !== "anomaly";
+      $("reference-label").textContent = `${C.referenceLabel} reference mean`;
+      $("reference-value").textContent = C.valid(selected.referenceMean) ? `${fmt(selected.referenceMean)} °C` : "Unavailable";
       $("trend-value").textContent = C.valid(selected.slope) ? `${signed(selected.slope)} °C/decade` : "Unavailable";
       $("interval-value").textContent = C.valid(selected.lower) && C.valid(selected.upper) ? `[${fmt(selected.lower,3)}, ${fmt(selected.upper,3)}]` : "Unavailable";
       $("coverage-value").textContent = `${selected.completeYears} / ${D.years.length}`;
@@ -165,33 +190,33 @@
     function select(cell) { selected=cell; updateDetail(); updatePoints(); }
     function stop() {
       clearInterval(timer); timer=null;
-      $("play").setAttribute("aria-pressed","false"); $("play").setAttribute("aria-label","Play annual temperatures"); $("play").firstElementChild.textContent="▶";
+      $("play").setAttribute("aria-pressed","false"); $("play").setAttribute("aria-label",layer === "anomaly" ? "Play annual anomalies" : "Play annual temperatures"); $("play").firstElementChild.textContent="▶";
     }
     function renderYear(announce = true) {
       $("year").value=yearIndex;
       const year=D.years[yearIndex];
-      $("selected-year").textContent = layer === "temperature" ? year : `${D.years[0]}–${D.years.at(-1)}`;
+      $("selected-year").textContent = annualLayer(layer) ? year : `${D.years[0]}–${D.years.at(-1)}`;
       $("year").setAttribute("aria-valuetext",String(year));
       $("map-title").replaceChildren(document.createTextNode(D.metadata.boundary_feature || "Selected region"));
-      const date=document.createElement("span"); date.textContent = " " + (layer === "temperature" ? year : `${D.years[0]}–${D.years.at(-1)}`); $("map-title").append(date);
+      const date=document.createElement("span"); date.textContent = " " + (annualLayer(layer) ? year : `${D.years[0]}–${D.years.at(-1)}`); $("map-title").append(date);
       updateDetail(); updatePoints();
-      if (announce) $("map-status").textContent = `${layer === "temperature" ? "Annual temperature " + year : layer + " layer"}, ${D.cells.length} selected centres.`;
+      if (announce) $("map-status").textContent = `${layer === "temperature" ? "Annual temperature " + year : layer === "anomaly" ? "Annual anomaly " + year : layer + " layer"}, ${D.cells.length} selected centres.`;
     }
     function changeLayer(value) {
-      stop(); layer=value;
+      layer=value; stop();
       document.querySelectorAll("[data-layer]").forEach(button => button.setAttribute("aria-pressed",String(button.dataset.layer===layer)));
-      const annual=layer === "temperature";
+      const annual=annualLayer(layer);
       $("year").disabled=!annual; $("play").disabled=!annual; $("speed").disabled=!annual;
-      $("timeline-mode").textContent=annual ? "ANNUAL MEAN" : "FULL PERIOD";
+      $("timeline-mode").textContent=layer === "anomaly" ? "ANNUAL ANOMALY" : annual ? "ANNUAL MEAN" : "FULL PERIOD";
       $("selected-year").style.fontSize=annual ? "" : "18px";
-      $("map-kicker").textContent={temperature:"ANNUAL MEAN TEMPERATURE",trend:"LONG-TERM TEMPERATURE TREND",coverage:"DATA COMPLETENESS"}[layer];
-      $("map-subtitle").textContent={temperature:`A ${D.years.length}-year record, one year at a time.`,trend:"Per-cell estimates in degrees Celsius per decade.",coverage:"Complete years available at each grid centre."}[layer];
+      $("map-kicker").textContent={temperature:"ANNUAL MEAN TEMPERATURE",anomaly:"ANNUAL TEMPERATURE ANOMALY",trend:"LONG-TERM TEMPERATURE TREND",coverage:"DATA COMPLETENESS"}[layer];
+      $("map-subtitle").textContent={temperature:`A ${D.years.length}-year record, one year at a time.`,anomaly:`Relative to each centre’s ${C.referenceLabel} mean.`,trend:"Per-cell estimates in degrees Celsius per decade.",coverage:"Complete years available at each grid centre."}[layer];
       updateLegend(); renderYear();
     }
     function play() {
-      stop(); if (layer !== "temperature") return;
+      stop(); if (!annualLayer(layer)) return;
       if (yearIndex === D.years.length-1) { yearIndex=0; renderYear(false); }
-      $("play").setAttribute("aria-pressed","true"); $("play").setAttribute("aria-label","Pause annual temperatures"); $("play").firstElementChild.textContent="Ⅱ";
+      $("play").setAttribute("aria-pressed","true"); $("play").setAttribute("aria-label",layer === "anomaly" ? "Pause annual anomalies" : "Pause annual temperatures"); $("play").firstElementChild.textContent="Ⅱ";
       timer=setInterval(() => { if (yearIndex >= D.years.length-1) { stop(); return; } yearIndex++; renderYear(false); if (yearIndex === D.years.length-1) { stop(); $("map-status").textContent="Playback finished at "+D.years.at(-1); } },Number($("speed").value));
     }
     $("play").addEventListener("click",() => timer ? stop() : play());
@@ -224,15 +249,14 @@
       $("map-status").textContent=$("search-message").textContent;
     };
     $("download").onclick=() => {
-      const rows=["cell_id,latitude,longitude,year,complete,annual_mean_c",...D.years.map((year,i) => [selected.id,selected.lat,selected.lon,year,C.valid(selected.annual[i]),selected.annual[i] ?? ""].join(","))];
-      const url=URL.createObjectURL(new Blob([rows.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+      const url=URL.createObjectURL(new Blob([C.annualCsv(selected,D.years)],{type:"text/csv;charset=utf-8"}));
       const link=document.createElement("a"); link.href=url; link.download=`arces-${selected.id}-annual.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
     };
     const requested = new URLSearchParams(location.search);
     const requestedCell = D.cells.find(cell => cell.id === requested.get("cell"));
     select(requestedCell || C.nearest(D.cells,{lat:43.65,lon:-79.38}));
     const requestedLayer = requested.get("layer");
-    if (["temperature","trend","coverage"].includes(requestedLayer)) changeLayer(requestedLayer);
+    if (Object.hasOwn(ranges,requestedLayer)) changeLayer(requestedLayer);
     else { updateLegend(); renderYear(false); }
     if (requestedCell) map.setView([requestedCell.lat,requestedCell.lon],7,{animate:false});
     new ResizeObserver(() => map.invalidateSize()).observe($("map"));

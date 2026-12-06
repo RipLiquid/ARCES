@@ -34,7 +34,7 @@ PUBLISH_FILES = (
     "explorer/basemap.js", "explorer/vendor/leaflet.js",
     "explorer/vendor/leaflet.css", "explorer/vendor/LEAFLET-LICENSE.txt",
     "explorer/vendor/manifest.json", "LICENSE",
-    "docs/EXPLORER.md", "docs/METHODS.md", "docs/REGIONAL.md", "docs/VALIDATION.md",
+    "docs/EXPLORER.md", "docs/ARCGIS_PRO.md", "docs/METHODS.md", "docs/REGIONAL.md", "docs/VALIDATION.md",
     "data/boundaries/README.md", "data/boundaries/ontario.geojson",
     "data/boundaries/ontario.source.json",
 ) + tuple("examples/ontario-1995-2024/" + name for name in (

@@ -59,3 +59,37 @@ test("color scale clamps values and handles zero, missing and endpoints", () => 
   assert.equal(C.valid(Infinity),false);
   assert.equal(C.includesZero({lower:0,upper:1}),true);
 });
+
+test("annual anomalies reproduce the complete 1995–2024 reference at every centre", () => {
+  const cells = D.cells.map(cell => ({...cell, referenceMean:C.referenceMean(D.years,cell.annual)}));
+  const [low,high] = C.domain({...D,cells},"anomaly");
+  assert.equal(low,-high);
+  assert.ok(low < 0);
+  for (const cell of cells) {
+    const reference = cell.annual.reduce((sum,value) => sum + value / 30,0);
+    const anomalies = D.years.map((_,index) => C.valueFor(cell,"anomaly",index));
+    assert.ok(Math.abs(cell.referenceMean - reference) < 1e-12);
+    assert.ok(anomalies.every(value => C.valid(value) && value >= low && value <= high));
+    assert.ok(Math.abs(anomalies.reduce((sum,value) => sum + value,0)) < 1e-12);
+  }
+  assert.notEqual(C.color(0,[low,high],"anomaly"),C.color(low,[low,high],"anomaly"));
+});
+
+test("anomaly reference requires all baseline years and treats zero as valid", () => {
+  const years = Array.from({length:32},(_,index) => 1994 + index);
+  const annual = [5,...Array(30).fill(0),null];
+  const referenceMean = C.referenceMean(years,annual);
+  assert.equal(referenceMean,0);
+  assert.equal(C.referenceMean(years.slice(2),annual.slice(2)),null);
+  const cell = {id:"1_2",lat:44,lon:-79,annual,referenceMean};
+  assert.equal(C.valueFor(cell,"anomaly",0),5);
+  assert.equal(C.valueFor(cell,"anomaly",1),0);
+  assert.equal(C.valueFor(cell,"anomaly",31),null);
+  assert.match(C.annualCsv(cell,years),/1995,true,0,1995,2024,0,0\r\n/);
+  assert.match(C.annualCsv(cell,years),/2025,false,,1995,2024,0,\r\n/);
+  annual[15] = null;
+  cell.referenceMean = C.referenceMean(years,annual);
+  assert.equal(cell.referenceMean,null);
+  assert.equal(C.valueFor(cell,"anomaly",0),null);
+  assert.match(C.annualCsv(cell,years),/1994,true,5,1995,2024,,\r\n/);
+});

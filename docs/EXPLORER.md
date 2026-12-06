@@ -2,7 +2,8 @@
 
 The interactive explorer displays the committed Ontario case study, with 398
 selected grid-cell centres and annual records for 1995–2024. It consumes existing
-C++ regional exports; it does not recalculate climate statistics in JavaScript.
+C++ regional exports. The browser derives anomalies from the exported annual
+means and displays the trend and uncertainty estimates from the C++ run.
 
 ## Open locally
 
@@ -47,15 +48,24 @@ must be verified after deployment. See `docs/SECURITY_REVIEW.md` before publishi
   slider, use keyboard arrow/Home/End keys, or press Play. Playback stops at the
   final year and pauses when the browser tab is hidden. Speed changes take effect
   during playback. Animation starts only after pressing Play.
+- **Anomaly:** each year's complete annual mean minus the centre's mean of the
+  30 annual means from 1995 through 2024, giving each reference year equal weight.
+  The diverging colour scale is centred on zero and fixed across playback years.
+  The map and cell chart show gaps when a target annual mean or any of the 30
+  reference means is unavailable. This is the reference window for this study.
 - **Trend:** full-period OLS slope in °C per decade. The scale is symmetric about
   zero; dark outlines mark approximate 95% HAC intervals containing zero. Playback
   and year controls are disabled because a full-period trend does not vary by year.
 - **Coverage:** complete years per grid centre. Full-period layer; no playback.
+- **Share an anomaly view:** add `?layer=anomaly` to the explorer URL. Add
+  `&cell=268_161` to open at a particular grid centre.
 - **Select a centre:** click a coloured point, or search a listed place / decimal
   `latitude, longitude`. Search runs locally and chooses the geographically nearest
   *selected* centre, with its distance shown. It never interpolates a city value.
 - **Cell details:** annual-temperature chart, exported trend, approximate interval,
-  complete-year count, and annual CSV download. Chart gaps remain gaps.
+  complete-year count, and annual CSV download. The CSV includes the reference
+  years, reference mean, and signed anomaly alongside the annual mean. Chart
+  gaps remain gaps.
 - **Display:** OLED mode, boundary, place labels, uncertainty outlines and point
   opacity. OLED mode switches panel and map backgrounds to true black; switch it
   off to restore the standard dark theme. The preference is saved only in this

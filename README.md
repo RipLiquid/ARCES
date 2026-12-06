@@ -2,7 +2,7 @@
 
 **Analysis of Regional Change in Earth Systems**
 
-Use the live ARCES explorer to see temperature trends at 398 selected Ontario grid centres from 1995 to 2024. The C++20 CLI extracts temperatures from NASA MERRA-2 and calculates annual means and trends.
+Use the live ARCES explorer to see annual temperatures, anomalies, and trends at 398 selected Ontario grid centres from 1995 to 2024. The C++20 CLI extracts temperatures from NASA MERRA-2 and calculates annual means and trends.
 
 **[Live explorer](https://ripliquid.github.io/ARCES/)** ·
 [Case study](https://ripliquid.github.io/ARCES/explorer/case-study.html) ·
@@ -68,6 +68,7 @@ Start-Process .\explorer\index.html
 | --- | --- |
 | Regional analysis and Ontario boundaries | [Regional guide](docs/REGIONAL.md) |
 | Explorer controls and offline use | [Explorer guide](docs/EXPLORER.md) |
+| ArcGIS Pro toolbox and time playback | [ArcGIS Pro guide](docs/ARCGIS_PRO.md) |
 | Statistics and validation | [Methods](docs/METHODS.md) · [Validation](docs/VALIDATION.md) |
 | Preserved real-data results | [Ontario example](examples/ontario-1995-2024/README.md) |
 | GitHub API update checker | [Integration](docs/GITHUB_INTEGRATION.md) |
