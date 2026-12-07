@@ -131,21 +131,22 @@ struct Input {
     std::string timeUnits, calendar;
     double validMin = 0, validMax = 0, scale = 1, offset = 0;
 
-    explicit Input(const std::filesystem::path& path) : file(path) {
-        temperature = variable(file.id, "T2M");
+    explicit Input(const std::filesystem::path& path, const char* name = "T2M") : file(path) {
+        const std::string label(name);
+        temperature = variable(file.id, name);
         int rank = 0;
         check(nc_inq_varndims(file.id, temperature, &rank), "Could not inspect T2M rank");
-        if (rank != 3) throw std::runtime_error("Expected T2M dimensions [time, lat, lon].");
+        if (rank != 3) throw std::runtime_error("Expected " + label + " dimensions [time, lat, lon].");
         int ids[3]{};
         check(nc_inq_vardimid(file.id, temperature, ids), "Could not inspect T2M dimensions");
         const char* expected[] = {"time", "lat", "lon"};
         for (int i = 0; i < 3; ++i) {
             char name[NC_MAX_NAME + 1]{};
             check(nc_inq_dimname(file.id, ids[i], name), "Could not read dimension name");
-            if (std::string(name) != expected[i]) throw std::runtime_error("Expected T2M dimensions [time, lat, lon].");
+            if (std::string(name) != expected[i]) throw std::runtime_error("Expected " + label + " dimensions [time, lat, lon].");
         }
         if (textAttribute(file.id, temperature, "units") != "K")
-            throw std::runtime_error("Expected T2M temperature units K (kelvin).");
+            throw std::runtime_error("Expected " + label + " temperature units K (kelvin).");
 
         latitudes = coordinate(file.id, variable(file.id, "lat"), ids[1]);
         longitudes = coordinate(file.id, variable(file.id, "lon"), ids[2]);
@@ -166,12 +167,12 @@ struct Input {
         validRange = numbers(file.id, temperature, "valid_range");
         if (!validRange.empty() && (validRange.size() != 2 || !std::isfinite(validRange[0]) ||
             !std::isfinite(validRange[1]) || validRange[0] > validRange[1]))
-            throw std::runtime_error("Invalid T2M valid_range.");
+            throw std::runtime_error("Invalid " + label + " valid_range.");
         validMin = scalar(file.id, temperature, "valid_min", -std::numeric_limits<double>::infinity());
         validMax = scalar(file.id, temperature, "valid_max", std::numeric_limits<double>::infinity());
         scale = scalar(file.id, temperature, "scale_factor", 1);
         offset = scalar(file.id, temperature, "add_offset", 0);
-        if (validMin > validMax) throw std::runtime_error("T2M valid_min exceeds valid_max.");
+        if (validMin > validMax) throw std::runtime_error(label + " valid_min exceeds valid_max.");
 
 
         for (double latitude : latitudes)
@@ -265,9 +266,10 @@ LoadedFile readFile(const std::filesystem::path& path, double latitude, double l
     return loaded;
 }
 
-LoadedRegion readRegion(const std::filesystem::path& path, const GeographicBounds& bounds) {
+LoadedRegion readRegion(const std::filesystem::path& path, const GeographicBounds& bounds,
+                        TemperatureVariable variable) {
     validateBounds(bounds);
-    Input input(path);
+    Input input(path, variable == TemperatureVariable::dailyMaximum ? "T2MMAX" : "T2M");
     uniqueAxis(input.latitudes, false);
     uniqueAxis(input.longitudes, true);
     LoadedRegion loaded;
