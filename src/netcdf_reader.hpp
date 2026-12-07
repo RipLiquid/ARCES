@@ -47,11 +47,14 @@ struct LoadedRegion {
 LoadedFile readFile(const std::filesystem::path& path,
                     double latitude, double longitude);
 
+enum class TemperatureVariable { monthlyMean, dailyMaximum };
+
 // Read cells whose centres fall inside the geographic bounds.
 void validateBounds(const GeographicBounds& bounds);
 
 LoadedRegion readRegion(const std::filesystem::path& path,
-                        const GeographicBounds& bounds);
+                        const GeographicBounds& bounds,
+                        TemperatureVariable variable = TemperatureVariable::monthlyMean);
 
 std::vector<std::filesystem::path> findInputs(
     const std::filesystem::path& path);
