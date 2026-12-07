@@ -46,3 +46,27 @@ def read_monthly(path):
     if not cells:
         raise ValueError("Monthly CSV contains no observations")
     return list(cells.values())
+
+SEASONS = {
+    "annual": tuple(range(1, 13)),
+    "winter": (12, 1, 2),
+    "spring": (3, 4, 5),
+    "summer": (6, 7, 8),
+    "fall": (9, 10, 11),
+}
+
+
+def period_means(cell, years):
+    result = {}
+    for season, month_numbers in SEASONS.items():
+        values = []
+        for year in years:
+            months = [(year - (season == "winter" and month == 12), month) for month in month_numbers]
+            temperatures = [cell["monthly"].get(month) for month in months]
+            if any(value is None for value in temperatures):
+                values.append(None)
+                continue
+            weights = [monthrange(y, month)[1] for y, month in months]
+            values.append(math.fsum(value * days for value, days in zip(temperatures, weights)) / sum(weights))
+        result[season] = values
+    return result
