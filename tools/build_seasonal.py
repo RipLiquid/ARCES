@@ -1,10 +1,14 @@
 """Read the monthly rows exported by ARCES."""
 
+import argparse
 from calendar import monthrange
 import csv
 from datetime import datetime
+import hashlib
 import math
+from pathlib import Path
 import re
+from build_explorer import serialize
 
 
 MONTHS = frozenset({"valid", "missing_value", "outside_valid_range", "invalid_temperature"})
@@ -70,3 +74,42 @@ def period_means(cell, years):
             values.append(math.fsum(value * days for value, days in zip(temperatures, weights)) / sum(weights))
         result[season] = values
     return result
+
+
+def package(path, first=None, last=None):
+    cells = read_monthly(path)
+    all_months = [month for cell in cells for month in cell["monthly"]]
+    first = min(all_months)[0] if first is None else first
+    last = max(all_months)[0] if last is None else last
+    if not 1583 <= first <= last <= 9999 or last - first >= 200:
+        raise ValueError("Choose a valid window of up to 200 years")
+    if len(cells) * (last - first + 1) > 100_000:
+        raise ValueError("Choose a smaller dataset for the offline explorer")
+    years = list(range(first, last + 1))
+    return {
+        "schema_version": 1,
+        "variable": "T2M",
+        "product_doi": "10.5067/AP1B0BA5PD2K",
+        "monthly_sha256": hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
+        "years": years,
+        "cells": [{key: cell[key] for key in ("id", "lat", "lon")} |
+                  {"seasons": period_means(cell, years)} for cell in cells],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("monthly_csv", type=Path)
+    parser.add_argument("--output", type=Path, required=True, help="New .json or .js file")
+    parser.add_argument("--first-year", type=int)
+    parser.add_argument("--last-year", type=int)
+    args = parser.parse_args()
+    if args.output.suffix not in (".json", ".js"):
+        parser.error("--output must have a .json or .js extension")
+    data = serialize(package(args.monthly_csv, args.first_year, args.last_year))
+    with args.output.open("x", encoding="utf-8", newline="\n") as output:
+        output.write("window.ARCES_SEASONAL = " + data + ";\n" if args.output.suffix == ".js" else data + "\n")
+
+
+if __name__ == "__main__":
+    main()
