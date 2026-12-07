@@ -36,7 +36,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_explorer_package.py"
           if ($LASTEXITCODE -ne 0) { throw "Explorer data tests failed." }
-          node --test tests/explorer.test.cjs
+          node --test tests/explorer.test.cjs tests/compare.test.cjs
           if ($LASTEXITCODE -ne 0) { throw "Explorer display tests failed." }
           python tools/verify_ontario_example.py
           if ($LASTEXITCODE -ne 0) { throw "Ontario export verification failed." }

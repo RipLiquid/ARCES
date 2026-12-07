@@ -55,3 +55,20 @@ test("exports retain input provenance and the signed pair and period differences
   assert.equal(manifest.points[0].latitude, 44);
   assert.deepEqual(manifest.periods.difference, {a: 2, b: 4});
 });
+
+test("the published Toronto–Ottawa comparison reproduces the reference period changes", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const vm = require("node:vm");
+  const context = {window: {}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../explorer/data.js"), "utf8"), context);
+  const data = context.window.ARCES_DATA;
+  const state = C.defaults(data);
+  const climate = require("../explorer/core.js");
+  const comparison = C.comparison(data, state, climate.referenceMean);
+  const round = number => number.toFixed(3);
+  assert.equal(comparison.rows.length, 30);
+  assert.equal(round(comparison.periods.difference.a), "0.743");
+  assert.equal(round(comparison.periods.difference.b), "0.889");
+  assert.deepEqual(C.readState(data, C.shareState(data, state)).state, state);
+});
