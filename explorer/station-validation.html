@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canadian station validation · ARCES</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="research.css">
+  <script defer src="station-data.js"></script>
+  <script defer src="compare-chart.js"></script>
+  <script defer src="station-validation.js"></script>
+</head>
+<body>
+  <header class="compare-header">
+    <a class="compare-brand" href="index.html"><img src="icon.svg" alt="" width="34" height="34"> ARCES</a>
+    <nav aria-label="Main navigation"><a href="compare.html">Compare</a><a href="seasonal.html">Seasons</a><span aria-current="page">Stations</span></nav>
+  </header>
+  <main class="compare-main">
+    <h1>Canadian station validation</h1>
+    <p class="intro-text">See how MERRA-2 compares with homogenized ECCC observations for three Ontario stations. The benchmark covers 1995–2020.</p>
+    <section class="panel" aria-labelledby="station-heading">
+      <h2 id="station-heading">Station and selected grid centre</h2>
+      <label for="station-select">Station</label>
+      <select id="station-select"></select>
+      <p id="station-match"></p>
+      <a id="station-grid-link" href="index.html">View grid centre in Explorer</a>
+      <ul class="compare-legend"><li>Station observations</li><li>MERRA-2 grid centre</li></ul>
+      <svg id="compare-chart" viewBox="0 0 600 220" role="img" aria-labelledby="compare-chart-title compare-chart-desc"></svg>
+      <div class="table-scroll"><table><caption>Agreement over common complete years</caption><thead><tr><th scope="col">Paired years</th><th scope="col">Bias (°C)</th><th scope="col">Mean absolute error (°C)</th><th scope="col">RMSE (°C)</th></tr></thead><tbody id="station-summary"></tbody></table></div>
+      <details><summary>Annual benchmark values</summary><div class="table-scroll"><table><caption>Calendar-day-weighted annual means in °C</caption><thead><tr><th scope="col">Year</th><th scope="col">Station</th><th scope="col">MERRA-2</th><th scope="col">Grid − station</th></tr></thead><tbody id="station-rows"></tbody></table></div></details>
+      <p>Positive bias means the grid centre is warmer than the station. Grid and station values represent different spatial scales.</p>
+      <button type="button" id="station-download">Download benchmark JSON</button>
+    </section>
+    <p>Data Source: Environment and Climate Change Canada. <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">Data licence</a> · <a href="../docs/STATION_VALIDATION.md">Validation methods</a></p>
+  </main>
+</body>
+</html>
