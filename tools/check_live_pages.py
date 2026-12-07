@@ -12,14 +12,18 @@ from check_site_security import Page
 from check_live_site import SameOriginRedirect, NoRedirect
 
 
-def check(base, output=None):
+def check(base, output=None, research=False):
     parsed=urlsplit(base)
     if parsed.scheme!="https" or not parsed.hostname or not parsed.hostname.endswith(".github.io") or parsed.username or parsed.password or parsed.query or parsed.fragment or not parsed.path.endswith("/"):
         raise ValueError("Supply the HTTPS GitHub Pages project URL, including its trailing slash")
     opener=build_opener(SameOriginRedirect(base))
     missing=set()
     verified=[]
-    for path in ("explorer/index.html","explorer/case-study.html"):
+    pages = ["index.html", "case-study.html"]
+    if research:
+        pages += ["compare.html", "seasonal.html", "station-validation.html", "heat.html"]
+    for name in pages:
+        path = "explorer/" + name
         with opener.open(Request(urljoin(base,path),headers={"User-Agent":"ARCES-publication-check"}),timeout=30) as response:
             if response.status!=200 or "text/html" not in response.headers.get("Content-Type",""):
                 raise ValueError("Expected HTML page at "+path)
@@ -69,5 +73,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url")
     parser.add_argument("--report",type=Path)
+    parser.add_argument("--research", action="store_true", help="Verify all four research pages")
     args=parser.parse_args()
-    check(args.url,args.report)
+    check(args.url,args.report,args.research)

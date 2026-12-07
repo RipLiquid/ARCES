@@ -23,7 +23,9 @@
       option.textContent = `${name ? name + " · " : ""}${cell.id} · ${cell.lat.toFixed(3)}°, ${cell.lon.toFixed(3)}°`;
       return option;
     });
-    get("season-cell").replaceChildren(...options);
+    const choices = document.createDocumentFragment();
+    for (const option of options) choices.append(option);
+    get("season-cell").replaceChildren(choices);
     get("season-cell").value = data.cells.find(cell => cell.id === "268_161")?.id ?? data.cells[0].id;
     get("reference-start").value = data.years[0];
     get("reference-end").value = data.years.at(-1);
