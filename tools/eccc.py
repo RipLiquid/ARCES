@@ -71,7 +71,8 @@ def read_ahccd(features, station):
         if point is not None and point != location:
             raise ValueError("ECCC station coordinates changed within the query")
         point = location
-        monthly[observed] = temperature(props["temp_mean__temp_moyenne"])
+        raw = props["temp_mean__temp_moyenne"]
+        monthly[observed] = None if raw in (-9999, -9999.9) else temperature(raw)
     if point is None:
         raise ValueError(f"No AHCCD monthly observations for station {station}")
     return {"station_id": station, "latitude": point[0], "longitude": point[1], "monthly": dict(sorted(monthly.items()))}
