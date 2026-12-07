@@ -60,6 +60,28 @@
     const i = Math.min(stops.length - 2, Math.floor(t));
     return "rgb(" + stops[i].map((a, j) => Math.round(a + (stops[i + 1][j] - a) * (t - i))).join(",") + ")";
   }
+  const places = [
+    ["Toronto",43.65,-79.38], ["Ottawa",45.42,-75.70], ["Hamilton",43.26,-79.87],
+    ["London",42.98,-81.25], ["Windsor",42.31,-83.04], ["Kingston",44.23,-76.49],
+    ["Sudbury",46.49,-80.99], ["North Bay",46.31,-79.46], ["Sault Ste. Marie",46.52,-84.35],
+    ["Thunder Bay",48.38,-89.25], ["Timmins",48.48,-81.33], ["Kenora",49.77,-94.49],
+    ["Moosonee",51.27,-80.65], ["Sioux Lookout",50.10,-91.92], ["Fort Severn",55.98,-87.63],
+    ["Winnipeg",49.90,-97.14], ["Montréal",45.50,-73.57], ["Detroit",42.33,-83.05],
+    ["Chicago",41.88,-87.63], ["Minneapolis",44.98,-93.27], ["Québec",46.81,-71.21],
+  ];
+
+  function findPoint(cells, request) {
+    const query = request.trim();
+    const cell = cells.find(entry => entry.id === query);
+    if (cell) return {cell, query: cell.id, distanceKm: 0};
+    const place = places.find(([name]) => name.toLowerCase() === query.toLowerCase());
+    const pair = query.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+    const point = place ? {lat: place[1], lon: place[2]} : pair ? {lat: Number(pair[1]), lon: Number(pair[2])} : null;
+    if (!point || Math.abs(point.lat) > 90 || Math.abs(point.lon) > 180) return null;
+    const match = nearest(cells, point);
+    return match ? {cell: match, query: place ? place[0] : query, distanceKm: distance(match, point)} : null;
+  }
+
   function distance(a, b) {
     const rad = Math.PI / 180;
     const h = Math.sin((b.lat - a.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lon - a.lon) * rad / 2) ** 2;
@@ -76,7 +98,7 @@
     ].join(","));
     return [header, ...rows].join("\r\n") + "\r\n";
   }
-  const api = {valid, referenceLabel, referenceMean, valueFor, annualCsv, domain, color, distance, nearest,
+  const api = {valid, referenceLabel, referenceMean, valueFor, annualCsv, domain, color, distance, nearest, places, findPoint,
     includesZero: cell => valid(cell.lower) && valid(cell.upper) && cell.lower <= 0 && cell.upper >= 0};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ARCES = api;
