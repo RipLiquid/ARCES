@@ -1,3 +1,7 @@
+from calendar import monthrange
+import hashlib
+import json
+import math
 from pathlib import Path
 import sys
 import unittest
@@ -28,6 +32,38 @@ class StationValidationTests(unittest.TestCase):
         self.assertEqual(select_cell(cells, station, "1_3")[0]["id"], "1_3")
         with self.assertRaises(ValueError):
             select_cell(cells, station, "9_9")
+
+
+    def test_published_benchmarks_match_frozen_observations_and_grid_values(self):
+        root = Path(__file__).resolve().parents[1]
+        code = (root / "explorer/station-data.js").read_text(encoding="utf-8")
+        reports = json.loads(code.removeprefix("window.ARCES_STATIONS = ").rstrip(";\n"))["reports"]
+        grid_source = (root / "explorer/seasonal-data.js").read_text(encoding="utf-8")
+        grid = json.loads(grid_source.removeprefix("window.ARCES_SEASONAL = ").rstrip(";\n"))
+        self.assertEqual(len(reports), 3)
+        for report in reports:
+            source = root / f"examples/station-validation/ahccd-{report['station_id']}.json"
+            digest = hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            self.assertEqual(report["station_snapshot_hash"], digest)
+            self.assertEqual(report["arces_monthly_sha256"], grid["monthly_sha256"])
+            months = json.loads(source.read_bytes())["monthly"]
+            cell = next(item for item in grid["cells"] if item["id"] == report["grid_id"])
+            paired = []
+            for row in report["rows"]:
+                year = row["year"]
+                values = [months.get(f"{year}-{month:02d}") for month in range(1, 13)]
+                value = cell["seasons"]["annual"][grid["years"].index(year)]
+                self.assertAlmostEqual(row["grid_c"], value, places=12)
+                if any(item is None for item in values):
+                    self.assertIsNone(row["station_c"])
+                else:
+                    days = [monthrange(year, month)[1] for month in range(1, 13)]
+                    expected = sum(month_value * n for month_value, n in zip(values, days)) / sum(days)
+                    self.assertAlmostEqual(row["station_c"], expected, places=12)
+                    paired.append(value - expected)
+            self.assertEqual(len(paired), report["sample"]["paired_years"])
+            self.assertAlmostEqual(sum(paired) / len(paired), report["sample"]["mean_bias_c"])
+            self.assertAlmostEqual(math.sqrt(sum(value ** 2 for value in paired) / len(paired)), report["sample"]["rmse_c"])
 
 
 if __name__ == "__main__":
