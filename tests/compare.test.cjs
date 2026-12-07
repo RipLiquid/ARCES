@@ -14,3 +14,14 @@ test("place summaries use common years and retain gaps and genuine zeroes", () =
   assert.deepEqual(C.pairedSummary([]), {a: null, b: null, difference: null, years: []});
   assert.throws(() => C.pairYears([], [], [], 2020, 2010), RangeError);
 });
+
+test("period differences require both locations and every year in both windows", () => {
+  const years = [1995, 1996, 1997, 1998];
+  const rows = C.pairYears(years, [2, 4, 6, 8], [0, 0, 3, 5], 1995, 1998);
+  assert.deepEqual(C.periodSummary(rows, 1996).difference, {a: 4, b: 4});
+  rows[1] = {...rows[1], b: null, difference: null};
+  const result = C.periodSummary(rows, 1996);
+  assert.equal(result.early.expected, 2);
+  assert.deepEqual(result.early.years, [1995]);
+  assert.equal(result.difference, null);
+});

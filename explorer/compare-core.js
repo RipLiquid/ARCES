@@ -27,7 +27,25 @@
     };
   }
 
-  const api = {pairYears, pairedSummary};
+  function periodSummary(rows, split) {
+    if (!Number.isInteger(split)) throw new RangeError("Choose the last year of the first period.");
+    const result = {early: null, late: null, difference: null};
+    const windows = {early: rows.filter(row => row.year <= split), late: rows.filter(row => row.year > split)};
+    for (const [name, window] of Object.entries(windows)) {
+      const summary = pairedSummary(window);
+      result[name] = {
+        ...summary,
+        expected: window.length,
+        complete: window.length > 0 && summary.years.length === window.length,
+      };
+    }
+    if (result.early.complete && result.late.complete) {
+      result.difference = {a: result.late.a - result.early.a, b: result.late.b - result.early.b};
+    }
+    return result;
+  }
+
+  const api = {pairYears, pairedSummary, periodSummary};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ARCES_COMPARE = api;
 })(typeof window === "undefined" ? globalThis : window);
