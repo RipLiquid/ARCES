@@ -55,3 +55,11 @@ summary { cursor: pointer; }
   .compare-header { flex-wrap: wrap; }
   .compare-main { margin-top: 1.25rem; }
 }
+
+#heat-map { width: 100%; height: clamp(20rem, 52vh, 34rem); background: #161e2c; border: 1px solid var(--stroke); border-radius: .5rem; }
+.heat-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; padding-left: 0; list-style: none; }
+.heat-legend li::before { display: inline-block; content: ""; width: .75rem; height: .75rem; margin-right: .4rem; border-radius: 50%; background: #7a8798; }
+.heat-legend [data-count="zero"]::before { background: #b0c8e6; }
+.heat-legend [data-count="few"]::before { background: #ffc868; }
+.heat-legend [data-count="some"]::before { background: #f99458; }
+.heat-legend [data-count="many"]::before { background: #e96b64; }
