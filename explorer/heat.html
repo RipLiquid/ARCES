@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heat Extremes · ARCES</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="research.css">
+  <script defer src="vendor/leaflet.js"></script>
+  <script defer src="basemap.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="heat-core.js"></script>
+  <script defer src="heat-data.js"></script>
+  <script defer src="compare-chart.js"></script>
+  <script defer src="heat.js"></script>
+</head>
+<body>
+  <header class="compare-header">
+    <a class="compare-brand" href="index.html"><img src="icon.svg" alt="" width="34" height="34"> ARCES</a>
+    <nav aria-label="Main navigation"><a href="index.html">Explorer</a><a href="compare.html">Compare</a><a href="seasonal.html">Seasons</a><span aria-current="page">Heat</span></nav>
+  </header>
+  <main class="compare-main">
+    <h1>Heat Extremes</h1>
+    <p class="intro-text">Explore hot days and consecutive hot spells in historical daily records. The threshold applies to the daily maximum temperature.</p>
+    <form id="heat-form" class="panel">
+      <div class="compare-fields">
+        <label>Location<select id="heat-site"></select></label>
+        <label>Map year<select id="heat-year"></select></label>
+        <label>Map metric<select id="heat-metric"><option value="hotDays">Hot days</option><option value="longest">Longest hot spell</option></select></label>
+        <label>Threshold (°C)<input id="heat-threshold" type="number" min="-80" max="65" step="0.1" value="30" required></label>
+      </div>
+      <button type="submit">Update heat results</button>
+      <p id="heat-status" role="status"></p>
+    </form>
+    <section class="panel" aria-labelledby="heat-map-title">
+      <h2 id="heat-map-title">Historical heat across Ontario</h2>
+      <p id="heat-source"></p>
+      <div id="heat-map" aria-label="Ontario heat map. Use the location selector to select a point by keyboard."></div>
+      <ul class="heat-legend" aria-label="Map colours by days">
+        <li data-count="zero">0</li><li data-count="few">1–4</li><li data-count="some">5–14</li><li data-count="many">15+</li><li data-count="missing">No data</li>
+      </ul>
+      <p>Dashed markers have incomplete coverage. Their counts and spell lengths are reported as minimums.</p>
+    </section>
+    <section class="panel" aria-labelledby="heat-series-title">
+      <h2 id="heat-series-title">Annual heat indicators</h2>
+      <p id="heat-site-label"></p>
+      <ul class="compare-legend"><li>Hot days</li><li>Longest spell (days)</li></ul>
+      <svg id="compare-chart" viewBox="0 0 600 220" role="img" aria-labelledby="compare-chart-title compare-chart-desc"></svg>
+      <div class="table-scroll"><table><caption>Threshold results by source calendar year</caption><thead><tr><th scope="col">Year</th><th scope="col">Valid days</th><th scope="col">Hot days</th><th scope="col">Longest spell</th></tr></thead><tbody id="heat-rows"></tbody></table></div>
+    </section>
+    <p>Station example data source: Environment and Climate Change Canada. <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">Data licence</a></p>
+  </main>
+</body>
+</html>
