@@ -102,5 +102,53 @@
     render();
     get("heat-status").textContent = "Heat results updated.";
   };
+  function download(content, name, type) {
+    const url = URL.createObjectURL(new Blob([content], {type}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  get("heat-daily-csv").onclick = () => download(
+    H.dailyCsv(shown.site, shown.year, shown.threshold, data.source.kind),
+    `arces-heat-${shown.site.id}-${shown.year}.csv`, "text/csv");
+  get("heat-annual-json").onclick = () => {
+    const {site, rows, threshold} = shown;
+    const manifest = {
+      schema_version: 1,
+      source: data.source,
+      input_sha256: data.input_sha256 ?? null,
+      point: {id: site.id, name: site.name, lat: site.lat, lon: site.lon},
+      threshold_c: threshold,
+      threshold_comparison: "daily maximum strictly greater than threshold",
+      missing_day_rule: "Missing days break a spell. Incomplete annual counts are minimums.",
+      years: rows,
+    };
+    download(JSON.stringify(manifest, null, 2) + "\n", `arces-heat-${site.id}.json`, "application/json");
+  };
+  const fileInput = get("heat-file");
+  let revision = 0;
+  fileInput.onchange = async () => {
+    const request = ++revision;
+    const file = fileInput.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 16 * 1024 * 1024) throw new RangeError("Daily data exceed 16 MiB.");
+      const next = H.validate(JSON.parse(await file.text()));
+      if (request !== revision) return;
+      setData(next);
+      get("heat-file-status").textContent = "Local daily records loaded.";
+    } catch {
+      if (request === revision) get("heat-file-status").textContent =
+        "Choose a valid ARCES daily JSON package of at most 16 MiB.";
+    }
+  };
+  get("heat-reset").onclick = () => {
+    revision++;
+    fileInput.value = "";
+    setData(bundled);
+    get("heat-file-status").textContent = "Station example restored.";
+  };
   setData(bundled);
 })();
