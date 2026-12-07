@@ -13,6 +13,7 @@ body { margin: 0; color: var(--text); background: var(--bg); font: 1rem/1.5 "Seg
 .compare-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem max(1rem, calc((100vw - 68rem) / 2)); border-bottom: 1px solid var(--stroke); }
 .compare-brand, nav { display: flex; align-items: center; gap: .75rem; }
 .compare-brand { color: var(--text); text-decoration: none; font-weight: 700; }
+nav { flex-wrap: wrap; }
 nav a { white-space: nowrap; }
 a { color: var(--blue); }
 .compare-main { width: min(100% - 2rem, 68rem); margin: 2rem auto 4rem; }
