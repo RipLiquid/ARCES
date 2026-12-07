@@ -25,3 +25,19 @@ test("period differences require both locations and every year in both windows",
   assert.deepEqual(result.early.years, [1995]);
   assert.equal(result.difference, null);
 });
+
+const dataset = {
+  years: [1995, 1996, 1997, 1998],
+  cells: [{id: "1_2"}, {id: "1_3"}],
+  sourceHashes: {"annual.csv": "a".repeat(64)},
+};
+
+test("share links round-trip valid state and reject unversioned or malformed selections", () => {
+  const state = {...C.defaults(dataset), a: "1_3", metric: "anomaly"};
+  const search = C.shareState(dataset, state);
+  assert.deepEqual(C.readState(dataset, search), {state, warning: ""});
+  assert.ok(C.readState(dataset, search.replace("a=1_3", "a=missing")).warning);
+  assert.ok(C.readState(dataset, search + "&from=1996").warning);
+  assert.ok(C.readState(dataset, search.replace("data=", "wrong=")).warning);
+  assert.throws(() => C.shareState(dataset, {...state, split: state.to}), RangeError);
+});

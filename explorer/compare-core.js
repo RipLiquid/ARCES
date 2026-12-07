@@ -45,7 +45,50 @@
     return result;
   }
 
-  const api = {pairYears, pairedSummary, periodSummary};
+  const stateKeys = ["a", "b", "from", "to", "split", "metric"];
+  const datasetId = data => data.sourceHashes["annual.csv"];
+
+  function defaults(data) {
+    return {
+      a: data.cells.find(cell => cell.id === "268_161")?.id ?? data.cells[0].id,
+      b: data.cells.find(cell => cell.id === "270_167")?.id ?? data.cells.at(-1).id,
+      from: data.years[0],
+      to: data.years.at(-1),
+      split: data.years[Math.floor((data.years.length - 1) / 2)],
+      metric: "temperature",
+    };
+  }
+
+  function validState(data, state) {
+    return ["a", "b"].every(key => data.cells.some(cell => cell.id === state[key]))
+      && ["from", "to", "split"].every(key => data.years.includes(state[key]))
+      && state.from <= state.split && state.split < state.to
+      && ["temperature", "anomaly"].includes(state.metric);
+  }
+
+  function shareState(data, state) {
+    if (!validState(data, state)) throw new RangeError("Invalid comparison settings.");
+    return new URLSearchParams([
+      ["data", datasetId(data)], ...stateKeys.map(key => [key, String(state[key])]),
+    ]).toString();
+  }
+
+  function readState(data, search) {
+    const params = new URLSearchParams(search);
+    if (![...params].length) return {state: defaults(data), warning: ""};
+    const state = Object.fromEntries(stateKeys.map(key => [
+      key, ["from", "to", "split"].includes(key) ? Number(params.get(key)) : params.get(key),
+    ]));
+    const valid = params.get("data") === datasetId(data)
+      && [...params.keys()].length === stateKeys.length + 1
+      && validState(data, state);
+    return valid ? {state, warning: ""} : {
+      state: defaults(data),
+      warning: "This link uses unavailable data or settings. Default selections are shown.",
+    };
+  }
+
+  const api = {pairYears, pairedSummary, periodSummary, datasetId, defaults, validState, shareState, readState};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ARCES_COMPARE = api;
 })(typeof window === "undefined" ? globalThis : window);
