@@ -52,7 +52,7 @@ Use a fresh output directory. After publication, verify live pages, CSP, script
 hashes, content types and selected sensitive paths:
 
 ```powershell
-python tools/check_live_pages.py https://ripliquid.github.io/ARCES/
+python tools/check_live_pages.py https://ripliquid.github.io/ARCES/ --research
 ```
 
 The checker reports missing custom response controls explicitly. It does not

@@ -83,7 +83,7 @@ def package(path, first=None, last=None):
     last = max(all_months)[0] if last is None else last
     if not 1583 <= first <= last <= 9999 or last - first >= 200:
         raise ValueError("Choose a valid window of up to 200 years")
-    if len(cells) * (last - first + 1) > 100_000:
+    if len(cells) > 5000 or len(cells) * (last - first + 1) > 100_000:
         raise ValueError("Choose a smaller dataset for the offline explorer")
     years = list(range(first, last + 1))
     return {

@@ -9,6 +9,7 @@ import re
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 from build_site import CSP, PUBLISH_FILES, GENERATED_FILES, SECURITY_HEADERS
+from build_explorer import validate_json_tree
 
 
 def require(ok, message):
@@ -55,6 +56,37 @@ class Page(HTMLParser):
             self.active_script = False
 
 
+DATA_SCRIPTS = {
+    "data.js": "ARCES_DATA",
+    "basemap.js": "ARCES_BASEMAP",
+    "seasonal-data.js": "ARCES_SEASONAL",
+    "station-data.js": "ARCES_STATIONS",
+    "heat-data.js": "ARCES_HEAT",
+}
+
+ACTIVE_SINK = re.compile(
+    r"\b(?:eval|fetch|XMLHttpRequest|WebSocket|EventSource|Worker|SharedWorker)\s*\("
+    r"|new\s+Function\b|\.(?:innerHTML|outerHTML|insertAdjacentHTML|sendBeacon)\b"
+    r"|document\.write(?:ln)?\s*\("
+)
+
+
+def check_browser_script(path):
+    content = path.read_text(encoding="utf-8")
+    namespace = DATA_SCRIPTS.get(path.name)
+    if namespace is None:
+        require(not ACTIVE_SINK.search(content), "Unexpected dangerous DOM or network API: " + path.name)
+        return
+
+    prefix = "window." + namespace + " = "
+    require(content.startswith(prefix) and content.endswith(";\n"), "Unexpected data assignment: " + path.name)
+    raw = content[len(prefix):-2]
+    require(not re.search(r"[<>&]", raw), "Unescaped markup delimiter in browser data")
+    data = json.loads(raw, parse_constant=lambda value: float("nan"))
+    require(isinstance(data, dict), "Expected a data object: " + path.name)
+    validate_json_tree(data)
+
+
 def check(root):
     root = Path(root).resolve()
     expected = set(PUBLISH_FILES) | set(GENERATED_FILES)
@@ -97,9 +129,8 @@ def check(root):
                 require(not local.startswith("on"), "SVG event handler")
                 if local == "href":
                     require(value.startswith("#"), "External SVG reference")
-    for name in ("app.js", "case-study.js", "core.js", "compare.js", "compare-core.js", "compare-chart.js", "seasonal.js", "seasonal-core.js", "station-validation.js", "heat.js", "heat-core.js"):
-        text = (root / "explorer" / name).read_text(encoding="utf-8")
-        require(not re.search(r"\b(?:eval|fetch|XMLHttpRequest|WebSocket)\s*\(|new\s+Function\b|\.(?:innerHTML|outerHTML|insertAdjacentHTML)\b|document\.write\s*\(", text), "Unexpected dangerous DOM or network API: " + name)
+    for script in (root / "explorer").glob("*.js"):
+        check_browser_script(script)
     return len(actual)
 
 

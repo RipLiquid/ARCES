@@ -35,6 +35,25 @@ class PublicationSecurityTests(unittest.TestCase):
         for forbidden in (".git", ".vscode", ".env", "src", "tools", "data/raw", "results", "explorer/brand"):
             self.assertFalse((self.output / forbidden).exists())
 
+    def test_data_assets_are_single_inert_json_assignments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            asset = Path(directory) / "heat-data.js"
+            for payload in ('window.ARCES_HEAT = {};\nwindow.extra = 1;\n',
+                            'window.ARCES_HEAT = {"__proto__": {}};\n'):
+                asset.write_text(payload, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    security.check_browser_script(asset)
+
+    def test_first_party_script_audit_checks_new_filenames(self):
+        with tempfile.TemporaryDirectory() as directory:
+            asset = Path(directory) / "new-research.js"
+            asset.write_text("const safe = 1;\n", encoding="utf-8")
+            security.check_browser_script(asset)
+            asset.write_text("document.write", encoding="utf-8")
+            asset.write_text(asset.read_text(encoding="utf-8") + "();\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "dangerous DOM"):
+                security.check_browser_script(asset)
+
     def test_project_base_path_in_404(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "site"

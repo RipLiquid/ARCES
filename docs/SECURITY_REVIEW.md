@@ -1,5 +1,29 @@
 # Climate Explorer publication security review
 
+## Research feature review · 2026-12-06
+
+- Compare links accept known grid IDs, bounded years, a metric allowlist, and
+  the annual data checksum. Results are rendered as text or numeric SVG values.
+- The seasonal and heat file pickers parse local JSON under 16 MiB. The schema
+  checks restrict coordinates, date ranges, identifiers, value ranges, and
+  record counts. The files do not leave the browser.
+- The publication audit checks all first-party explorer JavaScript for
+  executable DOM and network sinks. Packaged data scripts must contain only a
+  JSON assignment to their declared namespace. These checks run alongside CSP,
+  subresource integrity, and the explicit publication allowlist.
+- OSV and upstream GitHub Advisories reported no published matching advisories
+  for the bundled Leaflet 1.9.4. The reviewed publication bundle and repository
+  passed fully redacted Gitleaks scans.
+- The current live GitHub Pages release passed HTTPS/HSTS, meta CSP, live
+  script integrity, and sensitive-path checks. GitHub Pages does not apply
+  the custom `_headers` file, including HTTP `frame-ancestors` protection.
+  After rollout, use `tools/check_live_pages.py --research` on the deployed URL.
+
+References: [OWASP ASVS 5.0](https://asvs.owasp.org/) and
+[OWASP CSP guidance](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet).
+
+## Original publication review
+
 Reviewed **2026-11-29** for the static ARCES Climate Explorer and Ontario case
 study. The audit used current OWASP guidance, source review, Gitleaks, the OSV
 advisory API, artifact checks, local HTTP probes and browser tests. It is not an
