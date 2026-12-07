@@ -131,9 +131,9 @@ struct Input {
     std::string timeUnits, calendar;
     double validMin = 0, validMax = 0, scale = 1, offset = 0;
 
-    explicit Input(const std::filesystem::path& path, const char* name = "T2M") : file(path) {
-        const std::string label(name);
-        temperature = variable(file.id, name);
+    explicit Input(const std::filesystem::path& path, const char* variableName = "T2M") : file(path) {
+        const std::string label(variableName);
+        temperature = variable(file.id, variableName);
         int rank = 0;
         check(nc_inq_varndims(file.id, temperature, &rank), "Could not inspect T2M rank");
         if (rank != 3) throw std::runtime_error("Expected " + label + " dimensions [time, lat, lon].");

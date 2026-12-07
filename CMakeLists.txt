@@ -96,4 +96,7 @@ if(BUILD_TESTING)
     target_link_libraries(update_checker_test PRIVATE arces_updates nlohmann_json::nlohmann_json)
     arces_warnings(update_checker_test)
     add_test(NAME github_update_checks COMMAND update_checker_test)
+    add_test(NAME daily_heat_export COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:arces>"
+        "-DFIXTURE=$<TARGET_FILE:create_fixture>" "-DROOT=${CMAKE_CURRENT_BINARY_DIR}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/heat_cli.cmake")
 endif()
