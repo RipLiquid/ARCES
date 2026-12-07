@@ -68,6 +68,9 @@ Start-Process .\explorer\index.html
 | --- | --- |
 | Regional analysis and Ontario boundaries | [Regional guide](docs/REGIONAL.md) |
 | Explorer controls and offline use | [Explorer guide](docs/EXPLORER.md) |
+| Seasonal baselines | [Seasonal guide](docs/SEASONAL.md) |
+| Canadian station validation | [Station benchmark](docs/STATION_VALIDATION.md) |
+| Heat counts and spells | [Heat Extremes guide](docs/HEAT.md) |
 | ArcGIS Pro toolbox and time playback | [ArcGIS Pro guide](docs/ARCGIS_PRO.md) |
 | Statistics and validation | [Methods](docs/METHODS.md) · [Validation](docs/VALIDATION.md) |
 | Preserved real-data results | [Ontario example](examples/ontario-1995-2024/README.md) |
