@@ -29,6 +29,8 @@ SECURITY_HEADERS = {
 }
 PUBLISH_FILES = (
     "explorer/index.html", "explorer/case-study.html", "explorer/styles.css",
+    "explorer/compare.html", "explorer/research.css", "explorer/compare-core.js",
+    "explorer/compare-chart.js", "explorer/compare.js",
     "explorer/case-study.css", "explorer/app.js", "explorer/core.js",
     "explorer/case-study.js", "explorer/icon.svg", "explorer/data.js",
     "explorer/basemap.js", "explorer/vendor/leaflet.js",
