@@ -99,6 +99,9 @@ dataset checksum. The CSV contains the plotted values and the signed difference
 B minus A. The analysis JSON records the exact cells, baseline, data hashes and
 missing-data rule used to reproduce the comparison.
 
+The [seasonal explorer](../explorer/seasonal.html) adds degree-Celsius seasonal
+means, configurable baselines, and local imports. See the [seasonal guide](SEASONAL.md).
+
 ## Repackage exports
 
 Python 3.9+ standard library only:
