@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seasonal temperatures · ARCES</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="research.css">
+  <script defer src="core.js"></script>
+  <script defer src="seasonal-core.js"></script>
+  <script defer src="seasonal-data.js"></script>
+  <script defer src="compare-chart.js"></script>
+  <script defer src="seasonal.js"></script>
+</head>
+<body>
+  <header class="compare-header">
+    <a class="compare-brand" href="index.html"><img src="icon.svg" alt="" width="34" height="34"> ARCES</a>
+    <nav aria-label="Main navigation"><a href="index.html">Explorer</a><a href="compare.html">Compare</a><span aria-current="page">Seasons</span></nav>
+  </header>
+  <main class="compare-main">
+    <h1>Seasonal temperatures</h1>
+    <p class="intro-text">Explore annual or seasonal means and how they differ from a reference period. Winter belongs to the year of January and February.</p>
+    <form id="seasonal-form" class="panel">
+      <div class="compare-fields">
+        <label>Grid centre<select id="season-cell"></select></label>
+        <label>Season<select id="season"><option value="annual">Annual</option><option value="winter">Winter · DJF</option><option value="spring">Spring · MAM</option><option value="summer" selected>Summer · JJA</option><option value="fall">Fall · SON</option></select></label>
+        <label>Metric<select id="season-metric"><option value="temperature">Mean temperature</option><option value="anomaly" selected>Anomaly</option></select></label>
+        <label>Reference start<input id="reference-start" type="number" min="1583" max="9999" value="1995" required></label>
+        <label>Reference end<input id="reference-end" type="number" min="1583" max="9999" value="2024" required></label>
+      </div>
+      <button type="submit">Update chart</button>
+      <button id="standard-reference" type="button">Use 1991–2020</button>
+      <p id="season-status" role="status"></p>
+    </form>
+    <section class="panel" aria-labelledby="season-chart-heading">
+      <h2 id="season-chart-heading">Seasonal series</h2>
+      <p id="season-source"></p>
+      <p id="season-coverage"></p>
+      <svg id="compare-chart" viewBox="0 0 600 220" role="img" aria-labelledby="compare-chart-title compare-chart-desc"></svg>
+      <button type="button" id="season-download">Download seasonal CSV</button>
+      <details><summary>Seasonal values</summary><div class="table-scroll"><table><caption>Means and anomalies in °C</caption><thead><tr><th scope="col">Year</th><th scope="col">Mean</th><th scope="col">Anomaly</th></tr></thead><tbody id="season-rows"></tbody></table></div></details>
+    </section>
+    <section class="panel" aria-labelledby="local-data">
+      <h2 id="local-data">Use your own ARCES results</h2>
+      <p>Open a seasonal JSON file produced from an ARCES monthly export. The browser reads it locally.</p>
+      <label for="season-upload">Seasonal JSON file</label>
+      <input id="season-upload" type="file" accept=".json,application/json">
+      <button id="season-reset" type="button">Restore Ontario data</button>
+      <p id="season-upload-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
