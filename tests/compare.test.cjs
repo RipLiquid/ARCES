@@ -41,3 +41,17 @@ test("share links round-trip valid state and reject unversioned or malformed sel
   assert.ok(C.readState(dataset, search.replace("data=", "wrong=")).warning);
   assert.throws(() => C.shareState(dataset, {...state, split: state.to}), RangeError);
 });
+
+test("exports retain input provenance and the signed pair and period differences", () => {
+  const data = {...dataset, metadata: {software_version: "0.4.0-dev"}, cells: [
+    {id: "1_2", lat: 44, lon: -79, annual: [1, 2, 3, 4]},
+    {id: "1_3", lat: 45, lon: -79, annual: [1, 3, 5, 7]},
+  ]};
+  const state = C.defaults(data);
+  const result = C.comparison(data, state, () => null);
+  assert.match(C.exportRows(result, state.split), /^year,.*\r\n1995,early,1_2,1_3,1,1,0/);
+  const manifest = C.exportAnalysis(data, state, result);
+  assert.equal(manifest.dataset_id, data.sourceHashes["annual.csv"]);
+  assert.equal(manifest.points[0].latitude, 44);
+  assert.deepEqual(manifest.periods.difference, {a: 2, b: 4});
+});

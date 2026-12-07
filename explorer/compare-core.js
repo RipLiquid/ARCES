@@ -88,7 +88,52 @@
     };
   }
 
-  const api = {pairYears, pairedSummary, periodSummary, datasetId, defaults, validState, shareState, readState};
+  function comparison(data, state, referenceMean) {
+    if (!validState(data, state)) throw new RangeError("Invalid comparison settings.");
+    const a = data.cells.find(cell => cell.id === state.a);
+    const b = data.cells.find(cell => cell.id === state.b);
+    const references = [a, b].map(cell => referenceMean(data.years, cell.annual));
+    const series = [a, b].map((cell, i) => state.metric === "anomaly"
+      ? cell.annual.map(value => finite(value) && finite(references[i]) ? value - references[i] : null)
+      : cell.annual);
+    const rows = pairYears(data.years, ...series, state.from, state.to);
+    const paired = pairedSummary(rows);
+    const periods = periodSummary(rows, state.split);
+    return {a, b, rows, paired, periods, references};
+  }
+
+  function exportRows(result, split) {
+    const header = "year,period,cell_a,cell_b,a_c,b_c,difference_b_minus_a_c";
+    const rows = result.rows.map(({year, a, b, difference}) => [
+      year, year <= split ? "early" : "late", result.a.id, result.b.id, a ?? "", b ?? "", difference ?? "",
+    ].join(","));
+    return [header, ...rows].join("\r\n") + "\r\n";
+  }
+
+  function exportAnalysis(data, state, result) {
+    const points = [result.a, result.b].map((cell, i) => ({
+      id: cell.id, latitude: cell.lat, longitude: cell.lon, reference_mean_c: result.references[i],
+    }));
+    return {
+      analysis_schema_version: 1,
+      dataset_id: datasetId(data),
+      source_doi: "10.5067/AP1B0BA5PD2K",
+      arces_source_version: data.metadata.software_version,
+      source_hashes: data.sourceHashes,
+      settings: state,
+      points,
+      anomaly_reference_years: [1995, 2024],
+      pairing: "Use only years with a value at both centres. Period changes require both complete windows.",
+      period_change: "Later mean minus earlier mean, with equal weight per selected annual mean.",
+      paired: result.paired,
+      periods: result.periods,
+    };
+  }
+
+  const api = {
+    pairYears, pairedSummary, periodSummary, datasetId, defaults, validState, shareState, readState,
+    comparison, exportRows, exportAnalysis,
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ARCES_COMPARE = api;
 })(typeof window === "undefined" ? globalThis : window);
