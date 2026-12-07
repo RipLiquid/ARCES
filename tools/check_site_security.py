@@ -97,7 +97,7 @@ def check(root):
                 require(not local.startswith("on"), "SVG event handler")
                 if local == "href":
                     require(value.startswith("#"), "External SVG reference")
-    for name in ("app.js", "case-study.js", "core.js", "compare.js", "compare-core.js", "compare-chart.js", "seasonal.js", "seasonal-core.js", "station-validation.js"):
+    for name in ("app.js", "case-study.js", "core.js", "compare.js", "compare-core.js", "compare-chart.js", "seasonal.js", "seasonal-core.js", "station-validation.js", "heat.js", "heat-core.js"):
         text = (root / "explorer" / name).read_text(encoding="utf-8")
         require(not re.search(r"\b(?:eval|fetch|XMLHttpRequest|WebSocket)\s*\(|new\s+Function\b|\.(?:innerHTML|outerHTML|insertAdjacentHTML)\b|document\.write\s*\(", text), "Unexpected dangerous DOM or network API: " + name)
     return len(actual)

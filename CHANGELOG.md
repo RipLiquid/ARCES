@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Ontario place and period comparison, share links, and analysis downloads.
+- Seasonal temperatures, configurable baseline coverage, and local ARCES import.
+- ECCC station benchmarks with paired coverage, bias, and error metrics.
+- Heat Extremes map and daily NetCDF export with configurable threshold and reproducible counts.
+
 - Annual anomaly layer, chart and CSV export relative to each centre's complete
   1995–2024 reference, with a fixed zero-centred map scale.
 - ArcGIS Pro toolbox for regional exports with related annual records, time-ready

@@ -35,6 +35,8 @@ PUBLISH_FILES = (
     "explorer/seasonal-data.js", "docs/SEASONAL.md",
     "explorer/station-validation.html", "explorer/station-validation.js",
     "explorer/station-data.js", "docs/STATION_VALIDATION.md",
+    "explorer/heat.html", "explorer/heat.js", "explorer/heat-core.js",
+    "explorer/heat-data.js", "docs/HEAT.md",
     "examples/station-validation/README.md", "examples/station-validation/ahccd-6158731.json",
     "examples/station-validation/ahccd-6105978.json", "examples/station-validation/ahccd-6048268.json",
     "explorer/case-study.css", "explorer/app.js", "explorer/core.js",
