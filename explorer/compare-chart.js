@@ -13,7 +13,7 @@
       chart.append(item);
     }
     draw("title", {id: "compare-chart-title"}, label);
-    draw("desc", {id: "compare-chart-desc"}, "Both series use the same scale. The vertical line separates the periods. Exact data are in the table.");
+    draw("desc", {id: "compare-chart-desc"}, split === null ? "Exact data are in the table." : "Both series use the same scale. The vertical line separates the periods. Exact data are in the table.");
     const values = rows.flatMap(row => series.map(key => row[key])).filter(Number.isFinite);
     if (!values.length) {
       draw("text", {x: 300, y: 110, "text-anchor": "middle"}, "No values in the selected range");
@@ -31,7 +31,7 @@
       draw("line", {x1: 46, x2: 578, y1: y(value), y2: y(value), class: "grid"});
       draw("text", {x: 41, y: y(value) + 4, "text-anchor": "end"}, value.toFixed(1));
     }
-    if (split >= first && split < last) {
+    if (split !== null && split >= first && split < last) {
       draw("line", {x1: x(split + .5), x2: x(split + .5), y1: 24, y2: 180, class: "period-divider"});
     }
 
