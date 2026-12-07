@@ -3,6 +3,7 @@
 #include "analysis.hpp"
 #include "netcdf_reader.hpp"
 #include "regional.hpp"
+#include "daily.hpp"
 #include <set>
 
 #include <charconv>
@@ -22,6 +23,9 @@ void usage(std::ostream& out) {
         << "       arces region <input> --boundary <WGS84.geojson> --output <new-directory>\n"
         << "             [--feature NAME] [--south S --north N --west W --east E] [--monthly]\n"
         << "             [--start YYYY-MM] [--end YYYY-MM] [--min-years N] [--hac-lag N]\n"
+        << "       arces heat-export <input> --boundary <WGS84.geojson> --output <new-directory>\n"
+        << "             [--feature NAME] [--south S --north N --west W --east E]\n"
+        << "             [--start YYYY-MM] [--end YYYY-MM]\n"
         << "       arces check-update\n"
         << "       arces --help | --version\n\n"
         << "Input records must be monthly T2M means in kelvin on a regular latitude-longitude grid.\n"
@@ -86,7 +90,7 @@ int extract(const char* input, double latitude, double longitude, const char* ou
 }
 
 
-int region(int argc, char* argv[]) {
+int region(int argc, char* argv[], bool daily = false) {
     if (argc < 3) throw std::invalid_argument("region requires an input file or directory.");
     std::filesystem::path output, boundaryPath;
     std::string feature;
@@ -124,6 +128,13 @@ int region(int argc, char* argv[]) {
         if (!boundary) throw std::invalid_argument("Regional analysis requires a boundary or all four bounds.");
         bounds = boundary->bounds();
     }
+    if (daily) {
+        if (includeMonthly || seen.count("--min-years") || seen.count("--hac-lag"))
+            throw std::invalid_argument("Daily exports do not accept monthly or trend options.");
+        const auto rows = arces::writeDailyMaximums(argv[2], bounds, options, boundary ? &*boundary : nullptr, output);
+        std::cout << "Wrote " << rows << " daily grid records to " << (output / "daily.csv").string() << '\n';
+        return 0;
+    }
     const auto report = arces::analyzeRegion(argv[2], bounds, options, boundary ? &*boundary : nullptr);
     arces::writeRegionalReport(report, output, options, boundaryPath, boundary ? boundary->name() : "", includeMonthly);
     std::cout << "Processed " << report.inputFiles << " file(s); selected " << report.cells.size() << " grid cells.\n"
@@ -148,6 +159,7 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         if (argc > 1 && std::string(argv[1]) == "region") return region(argc, argv);
+        if (argc > 1 && std::string(argv[1]) == "heat-export") return region(argc, argv, true);
         const bool analysisMode = argc > 1 && std::string(argv[1]) == "analyze";
         if ((!analysisMode && argc != 4 && argc != 5) || (analysisMode && argc < 7)) {
             usage(std::cerr); return 1;

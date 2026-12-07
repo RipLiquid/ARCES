@@ -15,7 +15,7 @@ function(arces_warnings target)
     endif()
 endfunction()
 
-add_library(arces_core STATIC src/analysis.cpp src/netcdf_reader.cpp src/boundary.cpp src/regional.cpp src/regional_map.cpp)
+add_library(arces_core STATIC src/analysis.cpp src/netcdf_reader.cpp src/boundary.cpp src/regional.cpp src/regional_map.cpp src/daily.cpp)
 target_compile_features(arces_core PUBLIC cxx_std_20)
 target_include_directories(arces_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_include_directories(arces_core SYSTEM PRIVATE "${BOOST_MATH_INCLUDE_DIR}" "${BOOST_GEOMETRY_INCLUDE_DIR}")
