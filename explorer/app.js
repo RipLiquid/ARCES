@@ -15,15 +15,7 @@
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let layer = "temperature", yearIndex = D.years.length - 1, selected = null, timer = null;
     const ranges = Object.fromEntries(["temperature", "anomaly", "trend", "coverage"].map(key => [key, C.domain(D, key)]));
-    const places = [
-      ["Toronto",43.65,-79.38], ["Ottawa",45.42,-75.70], ["Hamilton",43.26,-79.87],
-      ["London",42.98,-81.25], ["Windsor",42.31,-83.04], ["Kingston",44.23,-76.49],
-      ["Sudbury",46.49,-80.99], ["North Bay",46.31,-79.46], ["Sault Ste. Marie",46.52,-84.35],
-      ["Thunder Bay",48.38,-89.25], ["Timmins",48.48,-81.33], ["Kenora",49.77,-94.49],
-      ["Moosonee",51.27,-80.65], ["Sioux Lookout",50.10,-91.92], ["Fort Severn",55.98,-87.63],
-      ["Winnipeg",49.90,-97.14], ["Montréal",45.50,-73.57], ["Detroit",42.33,-83.05],
-      ["Chicago",41.88,-87.63], ["Minneapolis",44.98,-93.27], ["Québec",46.81,-71.21],
-    ];
+    const places = C.places;
     const fmt = (n, digits = 2) => C.valid(n) ? n.toFixed(digits) : "Unavailable";
     const signed = (n, digits = 3) => {
       const rounded = Number(n.toFixed(digits));

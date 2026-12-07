@@ -93,3 +93,12 @@ test("anomaly reference requires all baseline years and treats zero as valid", (
   assert.equal(C.valueFor(cell,"anomaly",0),null);
   assert.match(C.annualCsv(cell,years),/1994,true,5,1995,2024,,\r\n/);
 });
+
+test("comparison location lookup supports place names, coordinates and exact grid IDs", () => {
+  const toronto = C.findPoint(D.cells, "toronto");
+  assert.equal(toronto.cell.id, "268_161");
+  assert.ok(toronto.distanceKm > 38 && toronto.distanceKm < 40);
+  assert.equal(C.findPoint(D.cells, "44, -79.375").cell.id, toronto.cell.id);
+  assert.equal(C.findPoint(D.cells, toronto.cell.id).distanceKm, 0);
+  assert.equal(C.findPoint(D.cells, "999, -80"), null);
+});
