@@ -49,6 +49,15 @@
       <svg id="compare-chart" viewBox="0 0 600 220" role="img" aria-labelledby="compare-chart-title compare-chart-desc"></svg>
       <div class="table-scroll"><table><caption>Threshold results by source calendar year</caption><thead><tr><th scope="col">Year</th><th scope="col">Valid days</th><th scope="col">Hot days</th><th scope="col">Longest spell</th></tr></thead><tbody id="heat-rows"></tbody></table></div>
     </section>
+    <section class="panel" aria-labelledby="heat-data-heading">
+      <h2 id="heat-data-heading">Daily data and downloads</h2>
+      <div class="compare-actions"><button id="heat-daily-csv" type="button">Download selected year’s daily CSV</button><button id="heat-annual-json" type="button">Download annual results JSON</button></div>
+      <p>Open a daily JSON package generated from your ARCES heat export.</p>
+      <label for="heat-file">Daily JSON file</label>
+      <input id="heat-file" type="file" accept=".json,application/json">
+      <button id="heat-reset" type="button">Restore station example</button>
+      <p id="heat-file-status" role="status"></p>
+    </section>
     <p>Station example data source: Environment and Climate Change Canada. <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">Data licence</a></p>
   </main>
 </body>

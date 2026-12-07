@@ -58,7 +58,20 @@
     return data;
   }
 
-  const api = {heatYear, thresholdValid, validate};
+  function dailyCsv(site, year, threshold, kind) {
+    const first = Date.UTC(year, 0, 1);
+    const count = (Date.UTC(year + 1, 0, 1) - first) / dayMs;
+    const rows = ["location_id,latitude,longitude,source_kind,date,threshold_c,maximum_c,above_threshold"];
+    for (let i = 0; i < count; i++) {
+      const day = new Date(first + i * dayMs).toISOString().slice(0, 10);
+      const value = site.daily[day];
+      rows.push([site.id, site.lat, site.lon, kind, day, threshold, value ?? "",
+        Number.isFinite(value) ? value > threshold : ""].join(","));
+    }
+    return rows.join("\r\n") + "\r\n";
+  }
+
+  const api = {heatYear, thresholdValid, validate, dailyCsv};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ARCES_HEAT_CORE = api;
 })(typeof window === "undefined" ? globalThis : window);
