@@ -95,7 +95,7 @@ Json number(std::optional<double> value) { return value ? Json(*value) : Json(nu
 }
 void writeRegionalReport(const RegionalReport& result, const std::filesystem::path& output,
                          const Options& options, const std::filesystem::path& boundaryPath,
-                         const std::string& feature) {
+                         const std::string& feature, bool includeMonthly) {
     if (result.cells.empty()) throw std::runtime_error("No regional cells to export.");
     if (std::filesystem::exists(output)) throw std::runtime_error("Output directory already exists: " + output.string());
     if (!std::filesystem::create_directories(output)) throw std::runtime_error("Could not create output directory.");
@@ -105,6 +105,11 @@ void writeRegionalReport(const RegionalReport& result, const std::filesystem::pa
     annual << "cell_id,latitude,longitude,year,observed_months,valid_months,valid_days,complete,annual_mean_c,partial_mean_c,missing_months\n";
     auto gaps = outputFile(output / "gaps.csv");
     gaps << "cell_id,month,reason\n";
+    std::ofstream monthly;
+    if (includeMonthly) {
+        monthly = outputFile(output / "monthly.csv");
+        monthly << "cell_id,timestamp,latitude,longitude,temperature_c,status,source\n";
+    }
     Json features = Json::array();
     std::size_t fitted = 0;
     for (const auto& cell : result.cells) {
@@ -129,6 +134,14 @@ void writeRegionalReport(const RegionalReport& result, const std::filesystem::pa
             if (row.partialMean) annual << *row.partialMean;
             annual << ',' << csvField(row.missingMonths) << '\n';
         }
+        if (includeMonthly) {
+            for (const auto& row : r.monthly) {
+                monthly << id << ',' << row.timestamp << ',' << cell.latitude << ',' << cell.longitude << ',';
+                if (row.kelvin) monthly << *row.kelvin - 273.15;
+                monthly << ',' << csvField(row.status) << ','
+                        << csvField(std::filesystem::path(row.source).filename().generic_string()) << '\n';
+            }
+        }
         for (auto date : r.absentMonths) gaps << id << ',' << monthText(date) << ",no_observation\n";
         for (const auto& row : r.monthly) if (!row.kelvin) gaps << id << ',' << monthText(row.date) << ',' << row.status << '\n';
         features.push_back({{"type", "Feature"}, {"id", id},
@@ -142,6 +155,7 @@ void writeRegionalReport(const RegionalReport& result, const std::filesystem::pa
                 {"approximate_p_value", t.available ? Json(t.p) : Json(nullptr)}, {"r_squared", number(t.rSquared)}}}});
     }
     summary.close(); annual.close(); gaps.close();
+    if (includeMonthly) monthly.close();
     auto geojson = outputFile(output / "cells.geojson");
     geojson << Json{{"type", "FeatureCollection"}, {"features", features}}.dump(2) << '\n';
     geojson.close();
@@ -160,6 +174,7 @@ void writeRegionalReport(const RegionalReport& result, const std::filesystem::pa
                       "Point selection is not area clipping, land masking, or a province-wide average.",
                       "Per-cell intervals and p-values are approximate and not adjusted for multiple comparisons.",
                       "Boundary simplification can change selection near borders; input source identity is user supplied."}}};
+    if (includeMonthly) metadata["monthly_file"] = "monthly.csv";
     if (!boundaryPath.empty()) {
         std::filesystem::copy_file(boundaryPath, output / "boundary.geojson");
         auto source = boundaryPath;

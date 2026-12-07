@@ -20,7 +20,7 @@ void usage(std::ostream& out) {
         << "       arces analyze <file-or-directory> <latitude> <longitude> --output <new-directory>\n"
         << "             [--start YYYY-MM] [--end YYYY-MM] [--min-years N] [--hac-lag N]\n"
         << "       arces region <input> --boundary <WGS84.geojson> --output <new-directory>\n"
-        << "             [--feature NAME] [--south S --north N --west W --east E]\n"
+        << "             [--feature NAME] [--south S --north N --west W --east E] [--monthly]\n"
         << "             [--start YYYY-MM] [--end YYYY-MM] [--min-years N] [--hac-lag N]\n"
         << "       arces check-update\n"
         << "       arces --help | --version\n\n"
@@ -92,12 +92,14 @@ int region(int argc, char* argv[]) {
     std::string feature;
     arces::Options options;
     arces::GeographicBounds bounds;
+    bool includeMonthly = false;
     std::set<std::string> seen;
-    for (int i = 3; i < argc; i += 2) {
-        const std::string flag = argv[i];
-        if (i + 1 >= argc) throw std::invalid_argument("Missing value for " + flag);
+    for (int i = 3; i < argc;) {
+        const std::string flag = argv[i++];
         if (!seen.insert(flag).second) throw std::invalid_argument("Repeated option: " + flag);
-        const std::string value = argv[i + 1];
+        if (flag == "--monthly") { includeMonthly = true; continue; }
+        if (i >= argc) throw std::invalid_argument("Missing value for " + flag);
+        const std::string value = argv[i++];
         if (flag == "--output") output = value;
         else if (flag == "--boundary") boundaryPath = value;
         else if (flag == "--feature") feature = value;
@@ -123,7 +125,7 @@ int region(int argc, char* argv[]) {
         bounds = boundary->bounds();
     }
     const auto report = arces::analyzeRegion(argv[2], bounds, options, boundary ? &*boundary : nullptr);
-    arces::writeRegionalReport(report, output, options, boundaryPath, boundary ? boundary->name() : "");
+    arces::writeRegionalReport(report, output, options, boundaryPath, boundary ? boundary->name() : "", includeMonthly);
     std::cout << "Processed " << report.inputFiles << " file(s); selected " << report.cells.size() << " grid cells.\n"
               << "Window: " << arces::monthText(report.start) << " to " << arces::monthText(report.end) << '\n'
               << "Per-cell trends and coverage: " << (output / "regional.csv").string() << '\n'
