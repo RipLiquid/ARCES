@@ -22,5 +22,6 @@ void writeRegionalReport(const RegionalReport& report,
                          const std::filesystem::path& output,
                          const Options& options,
                          const std::filesystem::path& boundaryPath = {},
-                         const std::string& feature = "");
+                         const std::string& feature = "",
+                         bool includeMonthly = false);
 }
