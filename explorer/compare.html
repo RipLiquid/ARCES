@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare Ontario climate grid centres and matched historical periods.">
+  <title>Compare Ontario temperatures · ARCES</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <script defer src="data.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="compare-core.js"></script>
+  <script defer src="compare-chart.js"></script>
+  <script defer src="compare.js"></script>
+</head>
+<body>
+  <header class="compare-header">
+    <a class="compare-brand" href="index.html"><img src="icon.svg" alt="" width="34" height="34"> ARCES</a>
+    <nav aria-label="Main navigation"><a href="index.html">Explorer</a><span aria-current="page">Compare</span><a href="case-study.html">Case study</a></nav>
+  </header>
+  <main class="compare-main">
+    <h1>Compare Ontario temperatures</h1>
+    <p class="intro-text">Compare two MERRA-2 grid centres over the same years, or see how each centre changed between two periods.</p>
+    <form id="compare-form" class="panel">
+      <div class="compare-fields">
+        <label>Location A<input id="location-a" list="locations" maxlength="100" required><small id="match-a"></small></label>
+        <label>Location B<input id="location-b" list="locations" maxlength="100" required><small id="match-b"></small></label>
+        <label>Temperature metric<select id="metric"><option value="temperature">Annual mean</option><option value="anomaly">Annual anomaly</option></select></label>
+        <label>First year<select id="from"></select></label>
+        <label>Last year<select id="to"></select></label>
+        <label>First period ends<select id="split"></select></label>
+      </div>
+      <datalist id="locations"></datalist>
+      <button type="submit">Update comparison</button>
+      <p id="compare-status" role="status"></p>
+    </form>
+    <section class="panel" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Temperature series</h2>
+      <p id="comparison-unit"></p>
+      <ul class="compare-legend"><li>A <a id="map-a" href="index.html">Show on map</a></li><li>B <a id="map-b" href="index.html">Show on map</a></li></ul>
+      <svg id="compare-chart" viewBox="0 0 600 220" role="img" aria-labelledby="compare-chart-title compare-chart-desc"></svg>
+      <div class="table-scroll">
+        <table><caption>Comparison of the selected periods</caption><thead><tr><th scope="col">Period</th><th scope="col">Common years</th><th scope="col">A (°C)</th><th scope="col">B (°C)</th><th scope="col">B − A (°C)</th></tr></thead><tbody id="period-table"></tbody></table>
+      </div>
+      <details><summary>How to read this</summary><p>Place names select the nearest included grid centre. Place differences use years with both values. The period change uses both complete windows. Each year contributes equally. These descriptive differences summarize the selected historical record.</p></details>
+    </section>
+    <section class="panel" aria-labelledby="share-heading">
+      <h2 id="share-heading">Share or download</h2>
+      <label for="share-url">Link to this comparison</label>
+      <div class="share-row"><input id="share-url" type="text" readonly><button id="copy-url" type="button">Copy link</button></div>
+      <p id="copy-status" role="status"></p>
+      <div class="compare-actions"><button id="csv" type="button">Download CSV</button><button id="json" type="button">Download analysis JSON</button></div>
+      <details>
+        <summary>Annual values</summary>
+        <div class="table-scroll"><table><caption>Values shown on the chart</caption><thead><tr><th scope="col">Year</th><th scope="col">A (°C)</th><th scope="col">B (°C)</th><th scope="col">B − A (°C)</th></tr></thead><tbody id="annual-table"></tbody></table></div>
+      </details>
+    </section>
+    <noscript><p>Enable JavaScript to use the comparison controls.</p></noscript>
+  </main>
+</body>
+</html>
