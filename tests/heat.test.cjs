@@ -18,3 +18,21 @@ test("daily validation rejects out-of-calendar input and duplicate locations", (
   assert.throws(() => H.validate({...data, sites: [site, site]}), TypeError);
   assert.throws(() => H.validate({...data, sites: [{...site, daily: {"2024-02-30": 1}}]}), TypeError);
 });
+
+test("five years of published station daily observations reproduce counts and downloadable coverage", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const raw = fs.readFileSync(path.join(__dirname, "../explorer/heat-data.js"), "utf8");
+  const D = H.validate(JSON.parse(raw.slice("window.ARCES_HEAT = ".length).trim().slice(0, -1)));
+  assert.equal(D.source.kind, "station_daily");
+  assert.equal(D.sites.length, 3);
+  assert.deepEqual(D.years, [2020, 2021, 2022, 2023, 2024]);
+  const site = D.sites.find(row => row.id === "6105978");
+  const values = Object.entries(site.daily).filter(([day, value]) => day.startsWith("2024-") && value !== null);
+  const summary = H.heatYear(site, 2024, 30);
+  assert.equal(summary.valid, values.length);
+  assert.equal(summary.hotDays, values.filter(([, value]) => value > 30).length);
+  const csv = H.dailyCsv(site, 2024, 30, D.source.kind);
+  assert.equal(csv.trim().split("\r\n").length, 367);
+  assert.match(csv, /2024-02-29/);
+});

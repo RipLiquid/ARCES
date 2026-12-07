@@ -14,9 +14,10 @@ void check(int status)
 
 int main(int argc, char* argv[])
 {
-    if (argc != 2)
+    const bool daily = argc == 3 && std::string(argv[2]) == "daily";
+    if (argc != 2 && !daily)
     {
-        std::cerr << "Usage: create_fixture <output-file>\n";
+        std::cerr << "Usage: create_fixture <output-file> [daily]\n";
         return 1;
     }
 
@@ -31,7 +32,7 @@ int main(int argc, char* argv[])
         int latitudeDimension = -1;
         int longitudeDimension = -1;
 
-        check(nc_def_dim(fileId, "time", 1, &timeDimension));
+        check(nc_def_dim(fileId, "time", daily ? 3 : 1, &timeDimension));
         check(nc_def_dim(fileId, "lat", 2, &latitudeDimension));
         check(nc_def_dim(fileId, "lon", 2, &longitudeDimension));
 
@@ -59,7 +60,7 @@ int main(int argc, char* argv[])
         };
 
         check(nc_def_var(
-            fileId, "T2M", NC_DOUBLE, 3,
+            fileId, daily ? "T2MMAX" : "T2M", NC_DOUBLE, 3,
             temperatureDimensions, &temperatureVariable));
 
         const std::string temperatureUnits = "K";
@@ -82,7 +83,7 @@ int main(int argc, char* argv[])
 
         check(nc_enddef(fileId));
 
-        const double times[] = {0.0};
+        const double times[] = {0.0, 1440.0, 2880.0};
         const double latitudes[] = {43.5, 44.0};
         const double longitudes[] = {-80.0, -79.375};
 
@@ -90,7 +91,9 @@ int main(int argc, char* argv[])
         // The point nearest Toronto contains 280 K = 6.85 C.
         const double temperatures[] = {
             270.0, 280.0,
-            290.0, 300.0
+            290.0, 300.0,
+            280.0, 295.0, 299.0, fillValue,
+            280.0, 290.0, 301.0, 305.0
         };
 
         check(nc_put_var_double(fileId, timeVariable, times));
