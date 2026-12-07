@@ -81,6 +81,24 @@ valid value. Only selected centres are drawn, without inventing an interpolated
 temperature surface between them. On small screens the map and timeline appear
 above the details panel.
 
+## Compare places and periods
+
+Open [Compare](../explorer/compare.html) and set two places, coordinate pairs or
+grid IDs. The initial Toronto and Ottawa searches select the nearest included
+grid centres. The labels show each grid coordinate and its distance from the
+requested place. The map links open the exact cells in Explorer.
+
+Choose temperature or anomaly, a range of years, and the year ending the first
+period. Both series use the same axis. The table shows the count of years valid at
+both centres. The period contrast requires every year in both periods. This
+descriptive contrast is in °C. Use the separate trend layer for rates in °C per
+decade.
+
+The share link pins the selected grid IDs, metric, year windows and annual
+dataset checksum. The CSV contains the plotted values and the signed difference
+B minus A. The analysis JSON records the exact cells, baseline, data hashes and
+missing-data rule used to reproduce the comparison.
+
 ## Repackage exports
 
 Python 3.9+ standard library only:
