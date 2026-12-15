@@ -7,6 +7,7 @@ on:
       - 'explorer/**'
       - 'examples/ontario-1995-2024/**'
       - 'data/boundaries/**'
+      - 'data/seasonal/**'
       - 'docs/**'
       - 'tools/**'
       - 'tests/**'

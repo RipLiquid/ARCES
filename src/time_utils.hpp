@@ -7,11 +7,11 @@
 #include <stdexcept>
 #include <string>
 
-// Supports "minutes since YYYY-MM-DD HH:MM:SS".
+// Supports minutes or days since a Gregorian date and time.
 // Dates are restricted to Gregorian years 1583 through 9999.
 // Fractional seconds and other calendar types are not supported yet.
 inline std::string decodeTimestamp(
-    double offsetMinutes,
+    double offset,
     const std::string &units,
     const std::string &calendar)
 {
@@ -23,8 +23,8 @@ inline std::string decodeTimestamp(
         throw std::invalid_argument("Unsupported calendar: " + calendar);
     }
 
-    const std::regex pattern(
-        R"(^minutes since ([0-9]{4})-([0-9]{2})-([0-9]{2}) ([0-9]{2}):([0-9]{2}):([0-9]{2})$)");
+    static const std::regex pattern(
+        R"(^(minutes|days) since ([0-9]{4})-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2}):([0-9]{2})$)");
 
     std::smatch match;
 
@@ -33,15 +33,15 @@ inline std::string decodeTimestamp(
         throw std::invalid_argument("Unsupported time units: " + units);
     }
 
-    const int yearValue = std::stoi(match[1].str());
+    const int yearValue = std::stoi(match[2].str());
     const unsigned monthValue =
-        static_cast<unsigned>(std::stoi(match[2].str()));
-    const unsigned dayValue =
         static_cast<unsigned>(std::stoi(match[3].str()));
+    const unsigned dayValue =
+        static_cast<unsigned>(std::stoi(match[4].str()));
 
-    const int hourValue = std::stoi(match[4].str());
-    const int minuteValue = std::stoi(match[5].str());
-    const int secondValue = std::stoi(match[6].str());
+    const int hourValue = std::stoi(match[5].str());
+    const int minuteValue = std::stoi(match[6].str());
+    const int secondValue = std::stoi(match[7].str());
 
     using namespace std::chrono;
 
@@ -62,7 +62,7 @@ inline std::string decodeTimestamp(
         minutes{minuteValue} +
         seconds{secondValue};
 
-    const double offsetSeconds = offsetMinutes * 60.0;
+    const double offsetSeconds = offset * (match[1] == "days" ? 86400.0 : 60.0);
 
     if (!std::isfinite(offsetSeconds))
     {

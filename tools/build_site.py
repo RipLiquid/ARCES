@@ -32,7 +32,7 @@ PUBLISH_FILES = (
     "explorer/compare.html", "explorer/research.css", "explorer/compare-core.js",
     "explorer/compare-chart.js", "explorer/compare.js",
     "explorer/seasonal.html", "explorer/seasonal.js", "explorer/seasonal-core.js",
-    "explorer/seasonal-data.js", "docs/SEASONAL.md",
+    "explorer/seasonal-data.js", "docs/SEASONAL.md", "data/seasonal/ontario.source.json",
     "explorer/station-validation.html", "explorer/station-validation.js",
     "explorer/station-data.js", "docs/STATION_VALIDATION.md",
     "explorer/heat.html", "explorer/heat.js", "explorer/heat-core.js",

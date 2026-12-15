@@ -4,18 +4,42 @@ on:
   push:
     branches:
       - main
-      - ci/build-and-tests
-      - 'feature/**'
-      - 'fix/**'
   pull_request:
     branches:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
+  researcher-workflow:
+    name: Researcher browser workflow
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out ARCES
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build the public site bundle
+        run: python -B tools/build_site.py --output build/researcher-site
+
+      - name: Install the test browser
+        working-directory: tests/browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the researcher workflow
+        working-directory: tests/browser
+        run: npm test
+
   windows-build-and-test:
     name: Windows build and test
     runs-on: windows-2022
@@ -106,3 +130,14 @@ jobs:
 
       - name: Test Release
         run: ctest --preset static-release
+
+      - name: Package Windows x64
+        run: |
+          python -B tools/package_windows.py build/windows-static/Release/arces.exe build/windows-static/vcpkg_installed/x64-windows-static build/release
+
+      - name: Upload Windows ZIP and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arces-windows-x64
+          path: build/release/ARCES-*
+          if-no-files-found: error

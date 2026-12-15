@@ -3,6 +3,7 @@
   const S = window.ARCES_SEASONS;
   const C = window.ARCES;
   const bundled = S.validate(window.ARCES_SEASONAL);
+  const standardReference = {first: 1991, last: 2020};
   const get = id => document.getElementById(id);
   const input = get("season-upload");
   let data = bundled;
@@ -27,8 +28,9 @@
     for (const option of options) choices.append(option);
     get("season-cell").replaceChildren(choices);
     get("season-cell").value = data.cells.find(cell => cell.id === "268_161")?.id ?? data.cells[0].id;
-    get("reference-start").value = data.years[0];
-    get("reference-end").value = data.years.at(-1);
+    const reference = data === bundled ? standardReference : {first: data.years[0], last: data.years.at(-1)};
+    get("reference-start").value = reference.first;
+    get("reference-end").value = reference.last;
     get("season-source").textContent = (data === bundled ? "Bundled Ontario MERRA-2 grid centres" : "Local seasonal package") +
       ` · ${data.years[0]}–${data.years.at(-1)} · ${data.cells.length} centres`;
     get("season-status").textContent = "";
@@ -70,8 +72,8 @@
 
   get("seasonal-form").onsubmit = event => { event.preventDefault(); render(); };
   get("standard-reference").onclick = () => {
-    get("reference-start").value = 1991;
-    get("reference-end").value = 2020;
+    get("reference-start").value = standardReference.first;
+    get("reference-end").value = standardReference.last;
     render();
   };
   get("season-download").onclick = () => {

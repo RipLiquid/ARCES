@@ -90,6 +90,11 @@ int main()
             "proleptic_gregorian",
             "1995-01-01T00:00:30");
 
+        expectTimestamp(
+            334, "days since 1990-01-01T00:30:00", "", "1990-12-01T00:30:00");
+        expectTimestamp(
+            31.5, "days since 1991-01-01 00:30:00", "standard", "1991-02-01T12:30:00");
+
         expectRejected(
             0, "minutes since 1995-02-30 00:00:00", "");
 

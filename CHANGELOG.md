@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 — Research workflows
 
 - Ontario place and period comparison, share links, and analysis downloads.
-- Seasonal temperatures, configurable baseline coverage, and local ARCES import.
+- Complete 1991–2020 seasonal normals and anomalies at 398 Ontario grid centres, with coverage checks and local ARCES import.
 - ECCC station benchmarks with paired coverage, bias, and error metrics.
 - Heat Extremes map and daily NetCDF export with configurable threshold and reproducible counts.
-
+- Browser tests verify share links, comparison downloads, and seasonal reference values.
+- CI keeps the newest run for each pull request and the main branch.
+- Windows x64 build artifacts include license notices and a SHA-256 checksum.
 - Annual anomaly layer, chart and CSV export relative to each centre's complete
   1995–2024 reference, with a fixed zero-centred map scale.
 - ArcGIS Pro toolbox for regional exports with related annual records, time-ready

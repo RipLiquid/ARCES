@@ -1,0 +1,137 @@
+const {readFile} = require("node:fs/promises");
+const {expect, test} = require("@playwright/test");
+
+async function download(page, label) {
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", {name: label}).click();
+  return readFile(await (await pending).path(), "utf8");
+}
+
+// Both exports use identifiers and numbers without embedded commas.
+function csv(text) {
+  const [header, ...lines] = text.trimEnd().split(/\r?\n/);
+  const keys = header.split(",");
+  return lines.map(line => {
+    const fields = line.split(",");
+    expect(fields).toHaveLength(keys.length);
+    return Object.fromEntries(keys.map((key, index) => [key, fields[index]]));
+  });
+}
+
+function average(values) {
+  return values.reduce((sum, value) => sum + Number(value), 0) / values.length;
+}
+
+test("a comparison can be reproduced from a share link and its downloads", async ({page, browser}) => {
+  await page.goto("/");
+  await page.getByRole("link", {name: "Compare", exact: true}).click();
+  await page.locator("#location-a").fill("Toronto");
+  await page.locator("#location-b").fill("Ottawa");
+  await page.getByLabel("First year").selectOption("1999");
+  await page.getByLabel("Last year").selectOption("2023");
+  await page.getByLabel("First period ends").selectOption("2012");
+  await page.getByLabel("Temperature metric").selectOption("anomaly");
+  await page.getByRole("button", {name: "Update comparison"}).click();
+  await expect(page.locator("#compare-status")).toHaveText("Comparison updated.");
+
+  const csvText = await download(page, "Download CSV");
+  const rows = csv(csvText);
+  const analysis = JSON.parse(await download(page, "Download analysis JSON"));
+  const {a, b} = analysis.settings;
+  const dataset = analysis.dataset_id;
+  expect(a).not.toBe(b);
+  expect(analysis.location_search.map(item => item.requested)).toEqual(["Toronto", "Ottawa"]);
+  expect(analysis.settings).toEqual({a, b, from: 1999, to: 2023, split: 2012, metric: "anomaly"});
+  expect(dataset).toMatch(/^[a-f0-9]{64}$/);
+  expect(analysis.source_hashes["annual.csv"]).toBe(dataset);
+  expect(analysis.source_doi).toBe("10.5067/AP1B0BA5PD2K");
+  expect(rows.map(row => Number(row.year))).toEqual(Array.from({length: 25}, (_, index) => 1999 + index));
+  for (const row of rows) {
+    expect([row.cell_a, row.cell_b]).toEqual([a, b]);
+    expect(row.period).toBe(Number(row.year) <= 2012 ? "early" : "late");
+    expect([row.a_c, row.b_c, row.difference_b_minus_a_c].every(value => value !== "" && Number.isFinite(Number(value)))).toBe(true);
+    expect(Number(row.difference_b_minus_a_c)).toBeCloseTo(Number(row.b_c) - Number(row.a_c), 10);
+  }
+
+  const changes = {};
+  for (const [index, name] of ["early", "late"].entries()) {
+    const period = rows.filter(row => row.period === name);
+    const aMean = average(period.map(row => row.a_c));
+    const bMean = average(period.map(row => row.b_c));
+    expect(analysis.periods[name].a).toBeCloseTo(aMean, 10);
+    expect(analysis.periods[name].b).toBeCloseTo(bMean, 10);
+    expect(analysis.periods[name].difference).toBeCloseTo(bMean - aMean, 10);
+    const cells = page.locator("#period-table tr").nth(index).locator("td");
+    await expect(cells).toHaveText([
+      period.length + " / " + period.length, aMean.toFixed(2), bMean.toFixed(2), (bMean - aMean).toFixed(2),
+    ]);
+    changes[name] = {a: aMean, b: bMean};
+  }
+  expect(analysis.periods.difference.a).toBeCloseTo(changes.late.a - changes.early.a, 10);
+  expect(analysis.periods.difference.b).toBeCloseTo(changes.late.b - changes.early.b, 10);
+
+  const shareURL = await page.getByLabel("Link to this comparison").inputValue();
+  const table = await page.locator("#period-table").innerText();
+  const shared = await browser.newPage();
+  try {
+    await shared.goto(shareURL);
+    await expect(shared.locator("#period-table")).toHaveText(table, {useInnerText: true});
+    expect(await download(shared, "Download CSV")).toBe(csvText);
+    const rerun = JSON.parse(await download(shared, "Download analysis JSON"));
+    expect(rerun.settings).toEqual(analysis.settings);
+    expect(rerun.periods).toEqual(analysis.periods);
+    expect(rerun.source_hashes).toEqual(analysis.source_hashes);
+  } finally {
+    await shared.close();
+  }
+});
+
+test("the winter reference and exported anomalies use all 30 years", async ({page}) => {
+  await page.goto("/explorer/compare.html");
+  await page.getByRole("link", {name: "Seasons", exact: true}).click();
+  await expect(page.getByLabel("Reference start")).toHaveValue("1991");
+  await expect(page.getByLabel("Reference end")).toHaveValue("2020");
+  await page.locator("#season").selectOption("winter");
+  await page.getByLabel("Reference start").fill("1995");
+  await page.getByRole("button", {name: "Update chart"}).click();
+  await expect(page.locator("#season-coverage")).toContainText("1995–2020 · 26 / 26 complete years");
+  await page.getByRole("button", {name: "Use 1991–2020"}).click();
+  await expect(page.locator("#season-coverage")).toHaveText("1991–2020 · 30 / 30 complete years · -5.03 °C reference mean");
+
+  const rows = csv(await download(page, "Download seasonal CSV"));
+  expect(rows.map(row => Number(row.year))).toEqual(Array.from({length: 34}, (_, index) => 1991 + index));
+  expect(Number(rows[0].mean_c)).toBeCloseTo(-4.266781955295116, 10);
+  const reference = average(rows.slice(0, 30).map(row => row.mean_c));
+  await page.getByText("Seasonal values", {exact: true}).click();
+  await expect(page.locator("#season-rows tr").first().locator("td")).toHaveText(["-4.27", "0.77"]);
+  for (const row of rows) {
+    expect([row.season, row.reference_start, row.reference_end]).toEqual(["winter", "1991", "2020"]);
+    expect(Number(row.reference_mean_c)).toBeCloseTo(reference, 10);
+    expect(Number(row.anomaly_c)).toBeCloseTo(Number(row.mean_c) - reference, 10);
+  }
+});
+
+test("station and heat downloads reflect the chosen research controls", async ({page}) => {
+  await page.goto("/explorer/compare.html");
+  await page.getByRole("link", {name: "Stations", exact: true}).click();
+  await page.locator("#station-select").selectOption("6048268");
+  const station = JSON.parse(await download(page, "Download benchmark JSON"));
+  expect(station.station_id).toBe("6048268");
+  await expect(page.locator("#station-summary td").first())
+    .toHaveText(station.sample.paired_years + " / " + station.sample.requested_years);
+
+  await page.getByRole("link", {name: "Compare", exact: true}).click();
+  await page.getByRole("link", {name: "Heat", exact: true}).click();
+  await page.getByLabel("Threshold (°C)").fill("27.5");
+  await page.getByRole("button", {name: "Update heat results"}).click();
+  await expect(page.locator("#heat-status")).toHaveText("Heat results updated.");
+  const daily = csv(await download(page, /Download selected year/));
+  const result = JSON.parse(await download(page, "Download annual results JSON"));
+  const year = Number(await page.getByLabel("Map year").inputValue());
+  expect(result.threshold_c).toBe(27.5);
+  const observed = daily.filter(row => row.maximum_c !== "");
+  expect(observed.length).toBeGreaterThan(0);
+  const summary = result.years.find(row => row.year === year);
+  expect(summary.valid).toBe(observed.length);
+  expect(summary.hotDays).toBe(observed.filter(row => Number(row.maximum_c) > result.threshold_c).length);
+});
