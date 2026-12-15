@@ -18,13 +18,18 @@ function csv(text) {
   });
 }
 
+async function navigate(page, name) {
+  await page.getByRole("button", {name: "Pages", exact: true}).click();
+  await page.getByRole("navigation", {name: "Main navigation"}).getByRole("link", {name, exact: true}).click();
+}
+
 function average(values) {
   return values.reduce((sum, value) => sum + Number(value), 0) / values.length;
 }
 
 test("a comparison can be reproduced from a share link and its downloads", async ({page, browser}) => {
   await page.goto("/");
-  await page.getByRole("link", {name: "Compare", exact: true}).click();
+  await navigate(page, "Compare");
   await page.locator("#location-a").fill("Toronto");
   await page.locator("#location-b").fill("Ottawa");
   await page.getByLabel("First year").selectOption("1999");
@@ -88,7 +93,7 @@ test("a comparison can be reproduced from a share link and its downloads", async
 
 test("the winter reference and exported anomalies use all 30 years", async ({page}) => {
   await page.goto("/explorer/compare.html");
-  await page.getByRole("link", {name: "Seasons", exact: true}).click();
+  await navigate(page, "Seasons");
   await expect(page.getByLabel("Reference start")).toHaveValue("1991");
   await expect(page.getByLabel("Reference end")).toHaveValue("2020");
   await page.locator("#season").selectOption("winter");
@@ -113,15 +118,15 @@ test("the winter reference and exported anomalies use all 30 years", async ({pag
 
 test("station and heat downloads reflect the chosen research controls", async ({page}) => {
   await page.goto("/explorer/compare.html");
-  await page.getByRole("link", {name: "Stations", exact: true}).click();
+  await navigate(page, "Stations");
   await page.locator("#station-select").selectOption("6048268");
   const station = JSON.parse(await download(page, "Download benchmark JSON"));
   expect(station.station_id).toBe("6048268");
   await expect(page.locator("#station-summary td").first())
     .toHaveText(station.sample.paired_years + " / " + station.sample.requested_years);
 
-  await page.getByRole("link", {name: "Compare", exact: true}).click();
-  await page.getByRole("link", {name: "Heat", exact: true}).click();
+  await navigate(page, "Compare");
+  await navigate(page, "Heat Extremes");
   await page.getByLabel("Threshold (°C)").fill("27.5");
   await page.getByRole("button", {name: "Update heat results"}).click();
   await expect(page.locator("#heat-status")).toHaveText("Heat results updated.");
@@ -134,4 +139,35 @@ test("station and heat downloads reflect the chosen research controls", async ({
   const summary = result.years.find(row => row.year === year);
   expect(summary.valid).toBe(observed.length);
   expect(summary.hotDays).toBe(observed.filter(row => Number(row.maximum_c) > result.threshold_c).length);
+});
+
+test("shared pages menu and map details update through the main explorer", async ({page}) => {
+  await page.goto("/");
+  const pages = page.getByRole("button", {name: "Pages", exact: true});
+  await pages.focus();
+  await page.keyboard.press("Enter");
+  await expect(pages).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", {name: "Explorer", exact: true})).toBeFocused();
+  await expect(page.getByRole("link", {name: "Explorer", exact: true})).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Escape");
+  await expect(pages).toBeFocused();
+  await expect(pages).toHaveAttribute("aria-expanded", "false");
+
+  const details = page.getByRole("region", {name: "Map details"});
+  await expect(details).toContainText("Near Toronto");
+  const scale = details.locator(".leaflet-control-scale-line");
+  const initialScale = await scale.innerText();
+  await page.getByRole("button", {name: "Zoom in", exact: true}).click();
+  await expect(scale).not.toHaveText(initialScale);
+  await page.locator("#search").fill("52, -85");
+  await page.getByRole("button", {name: "Find location"}).click();
+  await expect(details.locator("#map-place")).toHaveText("Northern Ontario");
+  await expect(details).toContainText("85.000° W");
+  await page.getByRole("button", {name: "Coverage", exact: true}).click();
+  await expect(details).toContainText("30 complete years");
+  await expect(details).toContainText("Complete annual records");
+  await details.getByRole("checkbox", {name: "Ontario boundary"}).uncheck();
+  await expect(details.getByRole("checkbox", {name: "Ontario boundary"})).not.toBeChecked();
+  await expect(details.getByRole("link", {name: /Statistics Canada/})).toBeVisible();
 });

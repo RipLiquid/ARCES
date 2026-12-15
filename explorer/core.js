@@ -60,12 +60,29 @@
     const i = Math.min(stops.length - 2, Math.floor(t));
     return "rgb(" + stops[i].map((a, j) => Math.round(a + (stops[i + 1][j] - a) * (t - i))).join(",") + ")";
   }
-  const places = [
+  const ontarioPlaces = [
     ["Toronto",43.65,-79.38], ["Ottawa",45.42,-75.70], ["Hamilton",43.26,-79.87],
     ["London",42.98,-81.25], ["Windsor",42.31,-83.04], ["Kingston",44.23,-76.49],
     ["Sudbury",46.49,-80.99], ["North Bay",46.31,-79.46], ["Sault Ste. Marie",46.52,-84.35],
     ["Thunder Bay",48.38,-89.25], ["Timmins",48.48,-81.33], ["Kenora",49.77,-94.49],
     ["Moosonee",51.27,-80.65], ["Sioux Lookout",50.10,-91.92], ["Fort Severn",55.98,-87.63],
+    // Additional communities from Natural Earth 1:10m Populated Places, v5.1.2.
+    ["Attawapiskat",52.9166,-82.4333], ["Atikokan",48.7504,-91.6166],
+    ["Barrie",44.3838,-79.7], ["Belleville",44.1667,-77.3833],
+    ["Brockville",44.5893,-75.6953], ["Cat Lake",51.717,-91.8],
+    ["Chapleau",47.8337,-83.4], ["Cochrane",49.067,-81.0166],
+    ["Cornwall",45.0171,-74.7333], ["Deer Lake",52.617,-94.0666],
+    ["Dryden",49.7833,-92.8333], ["Geraldton",49.7224,-86.9419],
+    ["Hearst",49.7005,-83.6666], ["Kapuskasing",49.4167,-82.4333],
+    ["Kitchener",43.45,-80.5], ["Little Current",45.967,-81.9333],
+    ["Marathon",48.7504,-86.3667], ["Nipigon",49.017,-88.25],
+    ["Owen Sound",44.5652,-80.9447], ["Parry Sound",45.3337,-80.033],
+    ["Peterborough",44.3,-78.3333], ["Red Lake",51.0337,-93.8333],
+    ["Sarnia",42.9666,-82.4], ["Wawa",48.0004,-84.7833],
+  ].map(([name, lat, lon]) => ({name, lat, lon}));
+
+  const places = [
+    ...ontarioPlaces.map(({name, lat, lon}) => [name, lat, lon]),
     ["Winnipeg",49.90,-97.14], ["Montréal",45.50,-73.57], ["Detroit",42.33,-83.05],
     ["Chicago",41.88,-87.63], ["Minneapolis",44.98,-93.27], ["Québec",46.81,-71.21],
   ];
@@ -90,6 +107,18 @@
   function nearest(cells, point) {
     return cells.reduce((best, cell) => !best || distance(cell, point) < distance(best, point) ? cell : best, null);
   }
+  function placeContext(cell) {
+    const place = nearest(ontarioPlaces, cell);
+    const distanceKm = distance(place, cell);
+    // Broad geographic context for cells far from a named community. The cutoff
+    // describes latitude, with no implication about administrative boundaries.
+    const area = cell.lat >= 50 ? "Northern Ontario" : "Ontario";
+    return {
+      title: distanceKm <= 75 ? `Near ${place.name}` : area,
+      distanceLabel: `About ${Math.round(distanceKm)} km from ${place.name}`,
+    };
+  }
+
   function annualCsv(cell, years) {
     const header = "cell_id,latitude,longitude,year,complete,annual_mean_c,reference_start_year,reference_end_year,reference_mean_c,anomaly_c";
     const rows = years.map((year, index) => [
@@ -98,7 +127,7 @@
     ].join(","));
     return [header, ...rows].join("\r\n") + "\r\n";
   }
-  const api = {valid, referenceLabel, referenceMean, valueFor, annualCsv, domain, color, distance, nearest, places, findPoint,
+  const api = {valid, referenceLabel, referenceMean, valueFor, annualCsv, domain, color, distance, nearest, places, findPoint, placeContext,
     includesZero: cell => valid(cell.lower) && valid(cell.upper) && cell.lower <= 0 && cell.upper >= 0};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ARCES = api;

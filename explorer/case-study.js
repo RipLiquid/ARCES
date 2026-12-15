@@ -3,14 +3,6 @@
   "use strict";
   const $ = id => document.getElementById(id);
   try {
-    let oled = false;
-    try { oled=localStorage.getItem("arces-oled-mode")==="true"; } catch { /* Local file storage is optional. */ }
-    document.documentElement.classList.toggle("oled",oled);
-    $("case-oled").checked=oled;
-    $("case-oled").addEventListener("change",event => {
-      document.documentElement.classList.toggle("oled",event.target.checked);
-      try { localStorage.setItem("arces-oled-mode",String(event.target.checked)); } catch { /* Keep the switch usable. */ }
-    });
     if (!window.ARCES_DATA || !window.ARCES) throw new Error("Keep the case study with its local data and script files.");
     const D=window.ARCES_DATA, C=window.ARCES;
     const fitted=D.cells.filter(cell => C.valid(cell.slope));

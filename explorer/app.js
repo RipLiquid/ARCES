@@ -8,14 +8,11 @@
     if (D.schemaVersion !== 1 || !D.cells.length || !D.years.length) throw new Error("Unsupported or empty explorer dataset.");
     D.cells.forEach(cell => { cell.referenceMean = C.referenceMean(D.years, cell.annual); });
     const annualLayer = value => value === "temperature" || value === "anomaly";
-    let oled = false;
-    try { oled = localStorage.getItem("arces-oled-mode") === "true"; } catch { /* Storage may be unavailable for local files. */ }
-    document.documentElement.classList.toggle("oled", oled);
-    $("oled-mode").checked = oled;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let layer = "temperature", yearIndex = D.years.length - 1, selected = null, timer = null;
     const ranges = Object.fromEntries(["temperature", "anomaly", "trend", "coverage"].map(key => [key, C.domain(D, key)]));
     const places = C.places;
+    const contexts = new Map(D.cells.map(cell => [cell.id, C.placeContext(cell)]));
     const fmt = (n, digits = 2) => C.valid(n) ? n.toFixed(digits) : "Unavailable";
     const signed = (n, digits = 3) => {
       const rounded = Number(n.toFixed(digits));
@@ -37,9 +34,7 @@
     $("boundary-credit").textContent = D.attribution.attribution;
 
     const map = L.map("map", {zoomControl:false, minZoom:3, maxZoom:11, zoomSnap:0.25,
-      attributionControl:true, preferCanvas:true, zoomAnimation:!reduced, fadeAnimation:!reduced});
-    map.attributionControl.setPrefix(false);
-    map.attributionControl.addAttribution('Map: <a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://leafletjs.com/">Leaflet</a>');
+      attributionControl:false, preferCanvas:true, zoomAnimation:!reduced, fadeAnimation:!reduced});
     map.createPane("land"); map.getPane("land").style.zIndex = 200;
     map.createPane("lakes"); map.getPane("lakes").style.zIndex = 210;
     map.createPane("outline"); map.getPane("outline").style.zIndex = 300;
@@ -51,19 +46,13 @@
     for (let lat=30;lat<=70;lat+=5) L.polyline([[lat,-130],[lat,-50]],{color:"#70888d",opacity:.09,weight:1,interactive:false,pane:"land"}).addTo(graticule);
     for (let lon=-130;lon<=-50;lon+=5) L.polyline([[30,lon],[70,lon]],{color:"#70888d",opacity:.09,weight:1,interactive:false,pane:"land"}).addTo(graticule);
     const outline = L.geoJSON(D.boundary,{...quiet,pane:"outline",style:{color:"#6492FF",opacity:.8,weight:1.1,fillColor:"#6492FF",fillOpacity:.025}}).addTo(map);
-    function applyOled(enabled, remember = false) {
-      document.documentElement.classList.toggle("oled", enabled);
-      $("oled-mode").checked = enabled;
+    function applyOled(enabled) {
       land.setStyle({color:enabled ? "#303030" : "#435055", fillColor:enabled ? "#000000" : "#263338"});
       lakes.setStyle({color:enabled ? "#242424" : "#354951", fillColor:enabled ? "#000000" : "#101a21"});
       outline.setStyle({fillOpacity:enabled ? 0 : .025});
-      if (remember) {
-        try { localStorage.setItem("arces-oled-mode", String(enabled)); } catch { /* The switch still works without persistence. */ }
-        $("map-status").textContent = `OLED mode ${enabled ? "on" : "off"}.`;
-      }
     }
-    applyOled(oled);
-    $("oled-mode").addEventListener("change", event => applyOled(event.target.checked, true));
+    applyOled(document.documentElement.classList.contains("oled"));
+    document.addEventListener("arces-themechange", event => applyOled(event.detail));
     function labelIcon(text, className) {
       const label = document.createElement("span");
       label.className = className;
@@ -74,23 +63,35 @@
     const placeMarkers = places.map(([name,lat,lon],index) => ({name,marker:L.marker([lat,lon],{interactive:false,keyboard:false,pane:"places",icon:labelIcon(name,`place-label ${index === 0 || index === 1 ? "major" : ""}`)})}));
     function updateLabels() {
       const important = ["Toronto","Ottawa","Thunder Bay","Kenora","Fort Severn","Moosonee","Winnipeg","Montréal","Chicago"];
+      const regional = ["Attawapiskat", "Red Lake", "Hearst", "Sudbury", "North Bay", "Sault Ste. Marie", "London", "Windsor", "Kingston"];
       placeMarkers.forEach(({name,marker}) => {
-        if (map.getZoom() >= 6.5 || important.includes(name)) labels.addLayer(marker);
+        if (map.getZoom() >= 8 || important.includes(name) || (map.getZoom() >= 6.5 && regional.includes(name))) labels.addLayer(marker);
         else labels.removeLayer(marker);
       });
     }
     [["ONTARIO",51.2,-87],["QUÉBEC",49,-73],["MANITOBA",53,-98],["UNITED STATES",41,-91]].forEach(([name,lat,lon]) => L.marker([lat,lon],{interactive:false,keyboard:false,pane:"places",icon:labelIcon(name,"region-label")}).addTo(labels));
     [["HUDSON BAY",57,-83],["LAKE SUPERIOR",47.6,-87],["LAKE HURON",44.8,-82.5],["LAKE ONTARIO",43.6,-77.8]].forEach(([name,lat,lon]) => L.marker([lat,lon],{interactive:false,keyboard:false,pane:"places",icon:labelIcon(name,"water-label")}).addTo(labels));
-    const fit = () => { map.invalidateSize(); map.fitBounds(outline.getBounds(),{paddingTopLeft:[35,130],paddingBottomRight:[65,55],animate:false}); };
+    function fit() {
+      map.invalidateSize();
+      const narrow = matchMedia("(max-width: 860px)").matches;
+      map.fitBounds(outline.getBounds(), {
+        paddingTopLeft: narrow ? [18, 55] : [36, 118],
+        paddingBottomRight: narrow ? [50, 14] : [220, 32],
+        animate: false,
+      });
+    }
     fit();
     updateLabels();
-    L.control.scale({position:"bottomright",imperial:false,maxWidth:90}).addTo(map);
+    const scale = L.control.scale({imperial: false, maxWidth: 78}).addTo(map);
+    $("map-scale").append(scale.getContainer());
     const points = new Map();
     D.cells.forEach(cell => {
       const point = L.circleMarker([cell.lat,cell.lon],{radius:5.5,weight:.6,color:"#15252a",fillOpacity:.9,bubblingMouseEvents:false}).addTo(map);
-      point.bindTooltip("",{direction:"top",offset:[0,-6]});
-      point.on("click",() => select(cell));
-      point.on("tooltipopen",() => { const el = document.createElement("span"); el.textContent = `${coordinates(cell)} · ${displayValue(cell)}`; point.setTooltipContent(el); });
+      point.bindTooltip(() => tooltipContent(cell), {direction:"top", offset:[0,-9], className:"grid-tooltip"});
+      point.on("click", () => {
+        select(cell);
+        $("map-status").textContent = `${contexts.get(cell.id).title}. Grid centre ${coordinates(cell)}. ${displayValue(cell)}.`;
+      });
       points.set(cell.id,point);
     });
     // Keyboard-accessible location search and year controls also select each cell.
@@ -101,6 +102,20 @@
       if (layer === "coverage") return `${value} complete years`;
       return `${layer === "anomaly" ? signed(value, 2) : fmt(value)} °C`;
     }
+    function tooltipContent(cell) {
+      const context = contexts.get(cell.id);
+      const content = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = context.title;
+      const location = document.createElement("span");
+      location.textContent = context.distanceLabel;
+      const reading = document.createElement("span");
+      reading.className = "tooltip-reading";
+      reading.textContent = `${coordinates(cell)} · ${displayValue(cell)}`;
+      content.append(title, location, reading);
+      return content;
+    }
+
     function updatePoints() {
       const opacity = Number($("opacity").value) / 100;
       const radius = Math.max(4, Math.min(10, 5.5 + (map.getZoom() - 5) * 1.1));
@@ -108,7 +123,9 @@
         const unavailable = C.valueFor(cell,layer,yearIndex) === null;
         const uncertain = layer === "trend" && $("show-uncertainty").checked && C.includesZero(cell);
         const active = selected?.id === cell.id;
-        points.get(cell.id).setStyle({fillColor:C.color(C.valueFor(cell,layer,yearIndex),ranges[layer],layer),
+        const point = points.get(cell.id);
+        if (point.isTooltipOpen()) point.getTooltip().update();
+        point.setStyle({fillColor:C.color(C.valueFor(cell,layer,yearIndex),ranges[layer],layer),
           fillOpacity:opacity, color:active ? "#ffffff" : unavailable ? "#d9e2e6" : uncertain ? "#112028" : "#24353a",
           weight:active ? 2.8 : uncertain ? 1.8 : .6, dashArray:unavailable ? "2 2" : null}).setRadius(active ? radius + 3 : radius);
       });
@@ -165,9 +182,9 @@
     }
     function updateDetail() {
       if (!selected) return;
-      $("cell-id").textContent = selected.id;
-      $("coordinate").textContent = coordinates(selected);
-      $("cell-value").textContent = displayValue(selected);
+      const reading = displayValue(selected);
+      $("cell-value").textContent = reading;
+      $("map-selection-reading").textContent = `${reading} · ${coordinates(selected)}`;
       $("cell-value-label").textContent = layer === "temperature" ? `Annual mean · ${D.years[yearIndex]}` : layer === "trend" ? `OLS trend · ${D.years[0]}–${D.years.at(-1)}` : "Years with all 12 valid months";
       if (layer === "anomaly") $("cell-value-label").textContent = `Annual anomaly · ${D.years[yearIndex]}`;
       $("reference-stat").hidden = layer !== "anomaly";
@@ -179,7 +196,26 @@
       $("uncertainty-note").textContent = C.valid(selected.slope) ? (C.includesZero(selected) ? "Approximate interval includes zero. The trend’s direction is uncertain at this cell." : "Approximate interval excludes zero. No adjustment for multiple comparisons.") : selected.reason || "Insufficient data for a trend.";
       chart();
     }
-    function select(cell) { selected=cell; updateDetail(); updatePoints(); }
+    function select(cell) {
+      if (selected?.id !== cell.id) {
+        const context = contexts.get(cell.id);
+        $("cell-id").textContent = cell.id;
+        $("coordinate").textContent = coordinates(cell);
+        $("cell-heading").textContent = context.title;
+        $("map-place").textContent = context.title;
+        $("cell-place-distance").textContent = context.distanceLabel;
+        $("map-place-distance").textContent = context.distanceLabel;
+        if (selected && !reduced) {
+          $("place-context").animate([
+            {opacity:.55, transform:"translateY(3px)"},
+            {opacity:1, transform:"translateY(0)"},
+          ], {duration:190, easing:"ease-out"});
+        }
+      }
+      selected = cell;
+      updateDetail();
+      updatePoints();
+    }
     function stop() {
       clearInterval(timer); timer=null;
       $("play").setAttribute("aria-pressed","false"); $("play").setAttribute("aria-label",layer === "anomaly" ? "Play annual anomalies" : "Play annual temperatures"); $("play").firstElementChild.textContent="▶";
@@ -230,14 +266,18 @@
     };
     document.addEventListener("fullscreenchange",() => { map.invalidateSize(); $("fullscreen").setAttribute("aria-label",document.fullscreenElement ? "Exit fullscreen" : "Enter fullscreen"); });
     $("search-form").onsubmit=event => {
-      event.preventDefault(); const query=$("search").value.trim();
-      const place=places.find(([name]) => name.toLocaleLowerCase() === query.toLocaleLowerCase());
-      const pair=query.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
-      const point=place ? {lat:place[1],lon:place[2]} : pair ? {lat:Number(pair[1]),lon:Number(pair[2])} : null;
-      if (!point || Math.abs(point.lat)>90 || Math.abs(point.lon)>180) { $("search-message").textContent="Choose a listed place, or enter latitude, longitude."; return; }
-      const cell=C.nearest(D.cells,point), km=C.distance(cell,point);
-      select(cell); map.setView([cell.lat,cell.lon],7,{animate:!reduced});
-      $("search-message").textContent=`Nearest selected centre: ${km.toFixed(1)} km from ${place ? place[0] : "your coordinate"}.`;
+      event.preventDefault();
+      const match = C.findPoint(D.cells, $("search").value);
+      if (!match) {
+        $("search-message").textContent = "Enter a listed place, grid ID, or latitude and longitude.";
+        return;
+      }
+      const {cell, query, distanceKm} = match;
+      select(cell);
+      map.setView([cell.lat, cell.lon], 7, {animate: !reduced});
+      $("search-message").textContent = query === cell.id
+        ? `Grid centre ${cell.id} selected.`
+        : `Nearest selected centre is ${distanceKm.toFixed(1)} km from ${query}.`;
       $("map-status").textContent=$("search-message").textContent;
     };
     $("download").onclick=() => {

@@ -51,6 +51,16 @@ test("search finds a selected grid centre, never invents a Toronto station", () 
   assert.equal(C.distance(cell,cell),0);
   assert.equal(C.nearest([],{lat:0,lon:0}),null);
 });
+test("grid context separates nearby places from remote Ontario locations", () => {
+  const toronto = C.findPoint(D.cells, "Toronto").cell;
+  assert.equal(C.placeContext(toronto).title, "Near Toronto");
+  assert.equal(C.placeContext(toronto).distanceLabel, "About 39 km from Toronto");
+  const northern = D.cells.find(cell => cell.lat === 52 && cell.lon === -85);
+  assert.equal(C.placeContext(northern).title, "Northern Ontario");
+  assert.match(C.placeContext(northern).distanceLabel, /About 202 km from Attawapiskat/);
+  assert.equal(C.findPoint(D.cells, "Attawapiskat").query, "Attawapiskat");
+});
+
 test("color scale clamps values and handles zero, missing and endpoints", () => {
   assert.notEqual(C.color(0,[-1,1],"trend"),C.color(null,[-1,1],"trend"));
   assert.equal(C.color(-9,[-1,1],"trend"),C.color(-1,[-1,1],"trend"));
