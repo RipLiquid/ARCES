@@ -7,18 +7,17 @@
   <meta name="description" content="A closer look at 30 years of Ontario temperature records: 398 MERRA-2 grid centres, their annual means, trends and uncertainty.">
   <title>Ontario, 1995–2024 · ARCES Case Study</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="case-study.css">
+  <script defer src="site.js"></script>
   <script defer src="data.js"></script>
   <script defer src="core.js"></script>
   <script defer src="case-study.js"></script>
 </head>
 <body class="case-page">
   <a class="skip" href="#findings">Skip to findings</a>
-  <header class="header case-header">
-    <a class="brand" href="index.html" aria-label="ARCES Climate Explorer home"><img src="icon.svg" alt="" width="44" height="44"><span>ARCES<small>EARTH SYSTEMS / CLIMATE EXPLORER</small></span></a>
-    <nav aria-label="Main navigation"><a href="index.html">Explorer</a><a href="compare.html">Compare</a><span class="active" aria-current="page">Case study</span><a class="github-link" href="https://github.com/RipLiquid/ARCES" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
-    <label class="case-oled"><input id="case-oled" type="checkbox" role="switch"> OLED</label>
+  <header class="site-header" data-page="case-study.html">
+    <a class="brand" href="index.html" aria-label="ARCES Climate Explorer home">ARCES</a>
   </header>
   <main class="case-main">
     <section class="case-hero" aria-labelledby="case-title">
@@ -37,8 +36,13 @@
     <section class="methods case-section" aria-labelledby="methods-title"><div class="section-intro"><span class="eyebrow">FROM FILES TO FINDINGS</span><h2 id="methods-title">A traceable<br>analysis.</h2><p>The C++ pipeline calculates the results. This page displays the preserved exports.</p></div><ol class="method-steps"><li><h3>Read the monthly record</h3><p>User-selected MERRA-2 M2TMNXSLV v5.12.4 files, January 1995 to December 2024. T2M values are converted from kelvin to Celsius.</p></li><li><h3>Select Ontario grid centres</h3><p>Use the pinned Statistics Canada / geoBoundaries polygon. Islands and holes are retained. Cell-centre selection is not a land mask or area weighting.</p></li><li><h3>Build complete annual means</h3><p>Weight monthly means by calendar days. Require all 12 valid months. Leave missing observations unfilled.</p></li><li><h3>Estimate each location’s trend</h3><p>Fit OLS to complete annual means, with approximate Newey–West HAC / Student-t uncertainty. Results are exploratory, not forecasts or causal attribution.</p></li></ol></section>
     <section class="evidence case-section" aria-labelledby="evidence-title"><div class="section-intro"><span class="eyebrow">OPEN RESULTS</span><h2 id="evidence-title">Inspect the<br>evidence.</h2><p>Download the original outputs or open the saved static report.</p><a class="quiet-link" href="../examples/ontario-1995-2024/report.html">Open the original report</a></div><div class="downloads"><a href="../examples/ontario-1995-2024/regional.csv" download><span><strong>Per-cell trends &amp; coverage</strong><small>398 centres · CSV</small></span><span class="download-label">Download</span></a><a href="../examples/ontario-1995-2024/annual.csv" download><span><strong>Complete annual records</strong><small>11,940 annual means · CSV</small></span><span class="download-label">Download</span></a><a href="../examples/ontario-1995-2024/cells.geojson" download><span><strong>Grid centres &amp; statistics</strong><small>Geographic features · GeoJSON</small></span><span class="download-label">Download</span></a><a href="../examples/ontario-1995-2024/regional.json" download><span><strong>Run metadata</strong><small>Settings, methods &amp; warnings · JSON</small></span><span class="download-label">Download</span></a><a href="../examples/ontario-1995-2024/boundary.source.json" download><span><strong>Boundary provenance</strong><small>Source, license &amp; checksums · JSON</small></span><span class="download-label">Download</span></a></div></section>
     <section class="provenance case-section" aria-labelledby="provenance-title"><div class="section-intro"><span class="eyebrow">VALIDATION &amp; LIMITS</span><h2 id="provenance-title">What was checked.</h2></div><div><p>Independent Python calculations from the annual exports reproduce all 398 OLS slopes. Three sampled centres also matched point-mode slopes and intervals during initial validation. This consistency check does not independently validate HAC uncertainty.</p><details><summary>Source run and reproducibility</summary><p id="case-run-version"></p><p>Original monthly downloads are no longer present in the current checkout. These preserved results were not regenerated from NetCDF during release preparation. Collection identity is user supplied and not independently authenticated.</p><p>To reproduce with the same product, date range and full Ontario coverage, place only the intended monthly NetCDF files in one directory and run:</p><pre><code>.\scripts\ontario.ps1 -InputDirectory "C:\path\to\monthly-files"</code></pre><p>Verify the committed exports without raw data:</p><pre><code>python .\tools\verify_ontario_example.py</code></pre></details><details><summary>Why the Toronto point differs from this region</summary><p>The earlier Toronto example centre at 43.5, −79.375 lies outside the bundled Ontario geometry. It is excluded here. The nearest selected centre to Toronto is 44.0, −79.375. Nearest-location extraction and polygon cell-centre selection answer different spatial queries.</p></details><div class="reference-links"><a href="../docs/METHODS.md">Statistical methods</a><a href="../docs/REGIONAL.md">Regional selection</a><a href="../docs/VALIDATION.md">Validation record</a><a href="../examples/ontario-1995-2024/README.md">Original case-study notes</a></div></div></section>
-    <footer class="case-footer"><a class="brand" href="index.html"><img src="icon.svg" alt="" width="36" height="36"><span>ARCES<small>ANALYSIS OF REGIONAL CHANGE IN EARTH SYSTEMS</small></span></a><p>Data: NASA GMAO / Pawson (2015), MERRA-2 v5.12.4 · <a href="https://doi.org/10.5067/AP1B0BA5PD2K">Dataset DOI</a>.<br>Boundary: Statistics Canada / geoBoundaries · <a href="../data/boundaries/README.md">Attribution &amp; license</a>.<br>Independent project; not affiliated with or endorsed by NASA.</p></footer>
   </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner case-footer">
+      <div>Data: NASA GMAO / Pawson (2015), MERRA-2 v5.12.4 · <a href="https://doi.org/10.5067/AP1B0BA5PD2K">Dataset DOI</a>.<br>Independent project; not affiliated with or endorsed by NASA.</div>
+      <a href="../data/boundaries/README.md">Statistics Canada / geoBoundaries attribution</a>
+    </div>
+  </footer>
   <noscript><p class="case-noscript">Enable JavaScript for the interactive figures. The findings, methods, downloads and original report remain available.</p></noscript>
   <p id="case-error" class="fatal" hidden></p>
 </body>

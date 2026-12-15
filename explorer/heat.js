@@ -11,9 +11,15 @@
   const map = L.map("heat-map", {minZoom: 2, maxZoom: 9, preferCanvas: true});
   map.attributionControl.setPrefix(false);
   map.attributionControl.addAttribution('Map: <a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://leafletjs.com/">Leaflet</a>');
-  L.geoJSON(window.ARCES_BASEMAP.land, {interactive: false, style: {color: "#526275", weight: 1, fillColor: "#283747", fillOpacity: 1}}).addTo(map);
-  L.geoJSON(window.ARCES_BASEMAP.lakes, {interactive: false, style: {color: "#4b627d", weight: 1, fillColor: "#161e2c", fillOpacity: 1}}).addTo(map);
-  const outline = L.geoJSON(window.ARCES_DATA.boundary, {interactive: false, style: {color: "#8ea8cd", weight: 1.2, fill: false}}).addTo(map);
+  const land = L.geoJSON(window.ARCES_BASEMAP.land, {interactive: false, style: {weight: .8, fillOpacity: 1}}).addTo(map);
+  const lakes = L.geoJSON(window.ARCES_BASEMAP.lakes, {interactive: false, style: {weight: .8, fillOpacity: 1}}).addTo(map);
+  const outline = L.geoJSON(window.ARCES_DATA.boundary, {interactive: false, style: {color: "#6492ff", weight: 1.2, fill: false}}).addTo(map);
+  function applyOled(enabled) {
+    land.setStyle({color: enabled ? "#303030" : "#435055", fillColor: enabled ? "#000" : "#263338"});
+    lakes.setStyle({color: enabled ? "#242424" : "#354951", fillColor: enabled ? "#000" : "#101a21"});
+  }
+  applyOled(document.documentElement.classList.contains("oled"));
+  document.addEventListener("arces-themechange", event => applyOled(event.detail));
   const marks = L.layerGroup().addTo(map);
   const markers = new Map();
   const fills = ["#b0c8e6", "#ffc868", "#f99458", "#e96b64"];

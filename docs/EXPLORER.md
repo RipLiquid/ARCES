@@ -44,6 +44,9 @@ must be verified after deployment. See `docs/SECURITY_REVIEW.md` before publishi
 
 ## Controls
 
+- **Pages:** open the shared dropdown to go to Explorer, Compare, Seasons,
+  Stations, Heat Extremes, or the case study. Use Tab to move through the links
+  and Escape to close the dropdown. OLED mode is available in the same menu.
 - **Temperature:** complete, calendar-day-weighted annual means in °C. Scrub the
   slider, use keyboard arrow/Home/End keys, or press Play. Playback stops at the
   final year and pauses when the browser tab is hidden. Speed changes take effect
@@ -61,16 +64,25 @@ must be verified after deployment. See `docs/SECURITY_REVIEW.md` before publishi
   `&cell=268_161` to open at a particular grid centre.
 - **Select a centre:** click a coloured point, or search a listed place / decimal
   `latitude, longitude`. Search runs locally and chooses the geographically nearest
-  *selected* centre, with its distance shown. It never interpolates a city value.
+  *selected* centre, with its distance shown. A grid ID opens that specific
+  centre. Map tooltips and selection panels display a nearby Ontario community
+  within 75 km or broader Ontario context, alongside the exact grid coordinate.
+  The distance is straight-line distance to the closest community in the bundled
+  list. The northern label describes cells at or above 50° N. Temperature values
+  represent the grid centre. Additional communities come from the public-domain
+  [Natural Earth 1:10m Populated Places dataset](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/).
 - **Cell details:** annual-temperature chart, exported trend, approximate interval,
   complete-year count, and annual CSV download. The CSV includes the reference
   years, reference mean, and signed anomaly alongside the annual mean. Chart
   gaps remain gaps.
-- **Display:** OLED mode, boundary, place labels, uncertainty outlines and point
+- **Display:** OLED mode, place labels, uncertainty outlines and point
   opacity. OLED mode switches panel and map backgrounds to true black; switch it
   off to restore the standard dark theme. The preference is saved only in this
   browser when local storage is available. Blue (`#6492FF`) is the interface accent;
   scientific temperature/trend colour scales retain their data meaning.
+- **Map details:** the selected centre, active colour scale, and geographic
+  distance scale share one panel with the Ontario boundary toggle and map
+  credits. The distance scale follows the centre of the visible map.
 - **Map controls:** zoom, fit Ontario, and browser fullscreen. Fullscreen retains
   the explorer's timeline and details. Pan/zoom is keyboard and touch
   accessible. Search and slider controls provide keyboard access to cell details.
