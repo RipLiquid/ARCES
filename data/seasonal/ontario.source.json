@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "product_doi": "10.5067/AP1B0BA5PD2K",
+  "early_archive_doi": "10.5065/GTE7-AV53",
+  "input_month_ranges": {
+    "ncar_gdex": [
+      "1990-12",
+      "1994-12"
+    ],
+    "nasa_earthdata": [
+      "1995-01",
+      "2024-12"
+    ]
+  },
+  "grid_centres": 398,
+  "reference_years": [
+    1991,
+    2020
+  ],
+  "seasonal_series_years": [
+    1991,
+    2024
+  ],
+  "overlap_check": {
+    "year": 1995,
+    "exact_temperature_matches": 4776
+  },
+  "historical_monthly_sha256": "9d37b68161494ecfbfc98879714487c866210e895cc4c195dd02ec3ddcbe72b5",
+  "monthly_sha256": "9e693cb2c48818bc3509fddd4cc14da4d022963cd0e27eb8b14d61b33ca42170",
+  "ncar_annual_inputs": [
+    {
+      "year": 1990,
+      "use": "seasonal series",
+      "url": "https://tds.gdex.ucar.edu/thredds/fileServer/files/d927358/1990/T2M_MERRA2_asm_mon_199001_199012.nc4",
+      "sha256": "87b6de831654f96268b81e129a56b2a988e01df9279920e397c4d57dbfd925c1"
+    },
+    {
+      "year": 1991,
+      "use": "seasonal series",
+      "url": "https://tds.gdex.ucar.edu/thredds/fileServer/files/d927358/1991/T2M_MERRA2_asm_mon_199101_199112.nc4",
+      "sha256": "20232e577dcb8d5c35d8be27d32443f741b689826dba43709c9598a563acb51c"
+    },
+    {
+      "year": 1992,
+      "use": "seasonal series",
+      "url": "https://tds.gdex.ucar.edu/thredds/fileServer/files/d927358/1992/T2M_MERRA2_asm_mon_199201_199212.nc4",
+      "sha256": "91f9630f8a18b640537fa82998823164071bdebb8cb37b5c5d7683158e8a2a17"
+    },
+    {
+      "year": 1993,
+      "use": "seasonal series",
+      "url": "https://tds.gdex.ucar.edu/thredds/fileServer/files/d927358/1993/T2M_MERRA2_asm_mon_199301_199312.nc4",
+      "sha256": "7f4b06599f98fd3bf725f9c5579469e96e93c45dccd8031117cb5a194eb906d8"
+    },
+    {
+      "year": 1994,
+      "use": "seasonal series",
+      "url": "https://tds.gdex.ucar.edu/thredds/fileServer/files/d927358/1994/T2M_MERRA2_asm_mon_199401_199412.nc4",
+      "sha256": "2b3befe2aeab48986771e8d4a7b26fff8b5dfbf20d504d8399545daba8df06fe"
+    },
+    {
+      "year": 1995,
+      "use": "overlap check",
+      "url": "https://tds.gdex.ucar.edu/thredds/fileServer/files/d927358/1995/T2M_MERRA2_asm_mon_199501_199512.nc4",
+      "sha256": "185b5dcf0e8568590589f4cd4be260a4c55e76cd88ff5d188609823db1c740fa"
+    }
+  ]
+}

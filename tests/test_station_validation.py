@@ -40,12 +40,14 @@ class StationValidationTests(unittest.TestCase):
         reports = json.loads(code.removeprefix("window.ARCES_STATIONS = ").rstrip(";\n"))["reports"]
         grid_source = (root / "explorer/seasonal-data.js").read_text(encoding="utf-8")
         grid = json.loads(grid_source.removeprefix("window.ARCES_SEASONAL = ").rstrip(";\n"))
+        seasonal_source = json.loads((root / "data/seasonal/ontario.source.json").read_bytes())
+        self.assertEqual(seasonal_source["monthly_sha256"], grid["monthly_sha256"])
         self.assertEqual(len(reports), 3)
         for report in reports:
             source = root / f"examples/station-validation/ahccd-{report['station_id']}.json"
             digest = hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
             self.assertEqual(report["station_snapshot_hash"], digest)
-            self.assertEqual(report["arces_monthly_sha256"], grid["monthly_sha256"])
+            self.assertEqual(report["arces_monthly_sha256"], seasonal_source["historical_monthly_sha256"])
             months = json.loads(source.read_bytes())["monthly"]
             cell = next(item for item in grid["cells"] if item["id"] == report["grid_id"])
             paired = []

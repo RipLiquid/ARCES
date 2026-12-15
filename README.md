@@ -8,7 +8,7 @@ Use the live ARCES explorer to see annual temperatures, anomalies, and trends at
 [Case study](https://ripliquid.github.io/ARCES/explorer/case-study.html) ·
 [Latest release](https://github.com/RipLiquid/ARCES/releases/latest)
 
-Download the Windows x64 ZIP from [ARCES v0.5.0](https://github.com/RipLiquid/ARCES/releases/tag/v0.5.0), extract it, and run `.\arces.exe --help` in PowerShell. Use the [Windows build instructions](#build-on-windows) to compile from source.
+Download the Windows x64 ZIP from the [latest release](https://github.com/RipLiquid/ARCES/releases/latest), extract it, and run `.\arces.exe --help` in PowerShell. Use the [Windows build instructions](#build-on-windows) to compile from source.
 
 ## Features
 
@@ -18,11 +18,20 @@ Download the Windows x64 ZIP from [ARCES v0.5.0](https://github.com/RipLiquid/AR
 
 The Ontario example includes 360 months and 30 complete years per centre. Estimates describe grid cells. Per-cell intervals are approximate and use no multiple-comparison adjustment.
 
+## Research workflow
+
+Use [Compare](https://ripliquid.github.io/ARCES/explorer/compare.html) to select
+two grid centres and split years into earlier and later periods. Save the
+share link, paired CSV, and analysis JSON to reproduce your selections and
+results. Use [Seasons](docs/SEASONAL.md) for 1991–2020 normals and anomalies,
+[Stations](docs/STATION_VALIDATION.md) for Canadian station benchmarks, and
+[Heat Extremes](docs/HEAT.md) for threshold counts and spells.
+
 ## Build on Windows
 
 Requires Visual Studio 2022 C++ Build Tools/Windows SDK, CMake 3.24+, Git and vcpkg.
 
-For a stable build, check out the tag shown on the release page immediately after `cd ARCES`. For example, run `git switch --detach v0.5.0` before the vcpkg setup.
+For a stable build, check out the tag shown on the release page immediately after `cd ARCES`, before setting up vcpkg.
 
 ```powershell
 git clone https://github.com/RipLiquid/ARCES.git
@@ -77,7 +86,7 @@ Start-Process .\explorer\index.html
 | GitHub API update checker | [Integration](docs/GITHUB_INTEGRATION.md) |
 | Publishing and hosting limitations | [Deployment](docs/DEPLOYMENT.md) · [Security review](docs/SECURITY_REVIEW.md) |
 
-GitHub Actions tests the native CLI in Debug and Release. A separate workflow
+GitHub Actions tests the native CLI in Debug and Release and runs the researcher browser workflow. A separate workflow
 validates and publishes the website from `main`. GitHub Pages provides HTTPS but
 does not apply the custom response headers intended for other static hosts.
 

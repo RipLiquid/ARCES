@@ -10,8 +10,10 @@ record is actually a monthly mean: selecting the right NASA collection remains t
 user's responsibility. Daily, instantaneous, and seasonal products must not be mixed
 into a monthly series.
 
-Time decoding accepts `minutes since YYYY-MM-DD HH:MM:SS`, whole-second offsets,
-and absent/standard/gregorian/proleptic_gregorian calendars over years 1583–9999.
+Time decoding accepts minutes or days since a date and time, formatted with a
+space or `T` separator, and offsets that resolve to whole seconds. It accepts
+an unspecified calendar or `standard`, `gregorian`, or `proleptic_gregorian`
+for years 1583–9999.
 Unsupported units/calendars fail explicitly. Timezone offsets and fractional-second
 timestamps are not accepted. The decoded coordinate labels the record; it does not
 identify the start or end of the monthly averaging interval.
