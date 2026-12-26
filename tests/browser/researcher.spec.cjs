@@ -171,3 +171,27 @@ test("shared pages menu and map details update through the main explorer", async
   await expect(details.getByRole("checkbox", {name: "Ontario boundary"})).not.toBeChecked();
   await expect(details.getByRole("link", {name: /Statistics Canada/})).toBeVisible();
 });
+
+test("regional drawing, coverage and reproducible downloads", async ({page}) => {
+  await page.goto("/");
+  await navigate(page, "Regions");
+  await expect(page.locator("#region-trends tr")).toHaveCount(3);
+  let report=JSON.parse(await download(page,"Download analysis JSON"));
+  expect(report.rows).toHaveLength(30);
+  expect(report.trends.every(t=>t!==null)).toBe(true);
+  await page.locator("#preset-a").selectOption("ontario");
+  await page.locator("#draw-a").click();
+  const map=await page.locator("#regions-map").boundingBox();
+  await page.mouse.click(map.x+map.width*.35,map.y+map.height*.3);
+  await page.mouse.click(map.x+map.width*.65,map.y+map.height*.7);
+  await expect(page.locator("#preset-a")).toHaveValue("custom");
+  report=JSON.parse(await download(page,"Download analysis JSON"));
+  expect(report.first.bounds.north).toBeGreaterThan(report.first.bounds.south);
+  expect(report.first.areaKm2).toBeGreaterThan(0);
+  const annual=csv(await download(page,"Download annual CSV"));
+  expect(annual).toHaveLength(30);
+  expect(Number(annual[0].a_c)).toBeCloseTo(report.rows[0].a,10);
+  await page.locator("#a-north").fill("-89");
+  await page.getByRole("button",{name:"Update comparison"}).click();
+  await expect(page.locator("#region-json")).toBeDisabled();
+});
