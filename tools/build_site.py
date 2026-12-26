@@ -32,6 +32,7 @@ PUBLISH_FILES = (
     "explorer/site.css", "explorer/site.js", "explorer/github-mark.svg",
     "explorer/compare.html", "explorer/research.css", "explorer/compare-core.js",
     "explorer/compare-chart.js", "explorer/compare.js",
+    "explorer/regions.html", "explorer/regions.css", "explorer/regions-core.js", "explorer/regions.js", "docs/REGION_RESEARCH.md",
     "explorer/seasonal.html", "explorer/seasonal.js", "explorer/seasonal-core.js",
     "explorer/seasonal-data.js", "docs/SEASONAL.md", "data/seasonal/ontario.source.json",
     "explorer/station-validation.html", "explorer/station-validation.js",

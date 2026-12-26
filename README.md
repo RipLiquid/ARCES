@@ -20,6 +20,8 @@ The Ontario example includes 360 months and 30 complete years per centre. Estima
 
 ## Research workflow
 
+Open [Regions](explorer/regions.html) to draw study areas and compare area-weighted temperature trends. See [Regional research methods](docs/REGION_RESEARCH.md).
+
 Use [Compare](https://ripliquid.github.io/ARCES/explorer/compare.html) to select
 two grid centres and split years into earlier and later periods. Save the
 share link, paired CSV, and analysis JSON to reproduce your selections and

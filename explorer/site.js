@@ -6,6 +6,7 @@
   const pages = [
     ["index.html", "Explorer"],
     ["compare.html", "Compare"],
+    ["regions.html", "Regions"],
     ["seasonal.html", "Seasons"],
     ["station-validation.html", "Stations"],
     ["heat.html", "Heat Extremes"],

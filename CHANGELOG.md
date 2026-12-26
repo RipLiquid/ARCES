@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 — Regional research (preview)
+
+- Draw custom rectangular regions, compare area-weighted annual temperatures, and export trends and coverage.
+
 ## 0.6.0 — Research workflows
 
 - Ontario place and period comparison, share links, and analysis downloads.

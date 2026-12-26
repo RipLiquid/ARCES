@@ -1,0 +1,12 @@
+#regions-map{height:480px;z-index:0;border:1px solid var(--stroke);border-radius:8px;background:var(--map-bg)}
+.region-workspace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px}
+.region-workspace fieldset{min-width:0;border:1px solid var(--stroke);border-radius:8px;margin:0 0 14px;padding:12px}
+.region-workspace legend{font-weight:650;color:var(--accent-text)}
+.region-workspace fieldset:nth-child(2) legend,.region-meta span{color:#f4ad61}
+.region-workspace label{display:flex;flex-direction:column;gap:5px;font-size:12px}
+.bounds-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.region-meta,#draw-status,#region-coverage{color:var(--muted);font-size:13px}
+#region-status{font-size:13px;color:var(--accent-text)}
+@media(max-width:800px){.region-workspace{grid-template-columns:1fr}#regions-map{height:360px}}
+.region-workspace > *{min-width:0}.region-workspace select,.region-workspace input{width:100%}.region-workspace label{min-width:0}
+#regions-map :is(.leaflet-control-attribution,.leaflet-bar a,.leaflet-control-scale-line){background:var(--surface);color:var(--text);border-color:var(--stroke)} #regions-map .leaflet-control-attribution a{color:var(--accent-text)}

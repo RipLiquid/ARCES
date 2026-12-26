@@ -1,2 +1,2 @@
 #pragma once
-#define ARCES_VERSION "0.6.0"
+#define ARCES_VERSION "0.7.0"
