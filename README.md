@@ -20,6 +20,8 @@ The Ontario example includes 360 months and 30 complete years per centre. Estima
 
 ## Research workflow
 
+Explore [Canada](explorer/canada.html) for annual temperature, precipitation, humidity and wind comparisons across all 13 provinces and territories. [Methods and citations](docs/CANADA.md).
+
 Open [Regions](explorer/regions.html) to draw study areas and compare area-weighted temperature trends. See [Regional research methods](docs/REGION_RESEARCH.md).
 
 Use [Compare](https://ripliquid.github.io/ARCES/explorer/compare.html) to select

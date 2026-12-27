@@ -1,0 +1,15 @@
+#canada-map {height: min(56vh, 520px); min-height: 340px; z-index:0; background:var(--map-bg); border:1px solid var(--stroke); border-radius:8px;}
+.canada-map {position:relative;}
+.canada-key {position:absolute; right:12px; bottom:24px; width:min(220px, 55%); padding:11px; background:var(--surface); border:1px solid var(--stroke); border-radius:8px; font-size:12px;}
+#canada-gradient {height:7px; border-radius:4px; margin:8px 0 4px;}
+.canada-ticks {display:flex;justify-content:space-between;color:var(--muted);}
+.canada-key p {margin:6px 0 0;}
+.canada-timeline {display:flex; align-items:center; gap:14px; margin-top:12px;}
+.canada-timeline label {white-space:nowrap;font-size:13px;}
+.canada-timeline input {flex:1;accent-color:var(--accent);}
+#canada-map :is(.leaflet-control-attribution,.leaflet-bar a,.leaflet-tooltip) {background:var(--surface);color:var(--text);border-color:var(--stroke);}
+#canada-map .leaflet-control-attribution a{color:var(--accent-text);}
+@media(max-width:500px){.canada-key{position:static;width:auto;margin-top:8px;}#canada-map{min-height:300px;}}
+
+.canada-outline{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.canada-outline input[type="checkbox"]{width:16px;height:16px;min-height:0;accent-color:var(--accent)}

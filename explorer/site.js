@@ -7,6 +7,7 @@
     ["index.html", "Explorer"],
     ["compare.html", "Compare"],
     ["regions.html", "Regions"],
+    ["canada.html", "Canada"],
     ["seasonal.html", "Seasons"],
     ["station-validation.html", "Stations"],
     ["heat.html", "Heat Extremes"],
