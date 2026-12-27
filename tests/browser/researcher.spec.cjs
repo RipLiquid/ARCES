@@ -195,3 +195,37 @@ test("regional drawing, coverage and reproducible downloads", async ({page}) => 
   await page.getByRole("button",{name:"Update comparison"}).click();
   await expect(page.locator("#region-json")).toBeDisabled();
 });
+
+test("Canada map variables, masks, and research report", async ({page}) => {
+  await page.goto("/");
+  await navigate(page, "Canada");
+  await expect(page.locator("#canada-a option")).toHaveCount(13);
+  await expect(page.locator("#canada-table tr")).toHaveCount(3);
+  for(const variable of ["PRECTOTCORR","RH2M","WS10M","T2M"]){
+    await page.locator("#canada-variable").selectOption(variable);
+    for(const mask of ["land","water","all"]){
+      await page.locator("#canada-mask").selectOption(mask);
+      await expect(page.locator("#canada-map-status")).toContainText("Ontario");
+      await expect(page.locator("#canada-table tr").first()).not.toContainText("—");
+    }
+  }
+  await page.locator("#canada-mask").selectOption("land");
+  const report=JSON.parse(await download(page,"Download analysis JSON"));
+  expect(report.variable).toBe("T2M");
+  expect(report.mask).toBe("land");
+  expect(report.rows).toHaveLength(30);
+  expect(report.a.areaKm2).toBeGreaterThan(0);
+  expect(report.grid.regions[0].weights.length).toBeGreaterThan(0);
+  const annual=csv(await download(page,"Download CSV"));
+  expect(annual).toHaveLength(30);
+  expect(Number(annual[0].a)).toBeCloseTo(report.rows[0].a,10);
+  await page.locator("#canada-digital").check();
+  await page.locator("#canada-digital").uncheck();
+  await page.locator("#canada-b").selectOption("62");
+  await expect(page.locator("#canada-chart-b")).toHaveText("Nunavut");
+  const html=await download(page,"Download research report");
+  expect(html).toContain("Nunavut");
+  expect(html).toContain("Methodology and limitations");
+  expect(html).toContain("NASA POWER");
+  expect(html).toContain("<svg");
+});

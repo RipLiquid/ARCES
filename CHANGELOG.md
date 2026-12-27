@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — Canadian climate explorer (preview)
+
+- Canadian province and territory comparisons, boundary-overlap weighting, mapped land and water masks, four climate variables and downloadable research reports.
+
 ## 0.7.0 — Regional research (preview)
 
 - Draw custom rectangular regions, compare area-weighted annual temperatures, and export trends and coverage.
