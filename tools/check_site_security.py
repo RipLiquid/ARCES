@@ -58,6 +58,7 @@ class Page(HTMLParser):
 
 DATA_SCRIPTS = {
     "canada-data.js": "ARCES_CANADA",
+    "canada-grid-data.js": "ARCES_CANADA_GRID",
     "data.js": "ARCES_DATA",
     "basemap.js": "ARCES_BASEMAP",
     "seasonal-data.js": "ARCES_SEASONAL",

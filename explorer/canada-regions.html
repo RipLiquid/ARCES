@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canada regional research · ARCES</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css"><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="research.css"><link rel="stylesheet" href="regions.css"><link rel="stylesheet" href="canada-regions.css">
+<script defer src="site.js"></script><script defer src="vendor/leaflet.js"></script><script defer src="basemap.js"></script><script defer src="canada-data.js"></script><script defer src="canada-grid-data.js"></script><script defer src="regions-core.js"></script><script defer src="canada-regions-core.js"></script><script defer src="compare-chart.js"></script><script defer src="canada-regions.js"></script>
+</head><body>
+<header class="site-header" data-page="canada-regions.html"><a class="brand" href="index.html" aria-label="ARCES Climate Explorer home">ARCES</a></header>
+<main class="compare-main canada-regions-main">
+<div class="research-heading"><div><h1>Canada regional research</h1><p class="intro-text">Compare two custom study areas across 30 years of native-grid climate data. Draw on the map or enter geographic bounds.</p></div><a href="canada.html">Province and territory explorer ↗</a></div>
+<section class="panel region-workspace" aria-label="Region selection">
+<div class="region-map-column">
+<div class="region-map-toolbar"><strong>Study area map</strong><button type="button" id="fit-regions">Fit study areas</button><button type="button" id="fit-grid">Full coverage</button></div>
+<div id="regions-map" aria-label="Map for drawing geographic study areas"></div>
+<p id="draw-status" role="status">Choose Draw region A or B and select opposite corners.</p>
+<div class="region-map-key"><span class="key-a">Region A</span><span class="key-b">Region B</span><span class="key-grid">Dataset extent</span></div>
+<p class="region-meta">Rectangles include all intersecting grid footprints, including water and areas beyond Canada's borders. The map uses geographic coordinates; area weights use the WGS84 ellipsoid.</p>
+</div>
+<form id="regions-form">
+<label>Climate variable<select id="region-variable"><option value="T2M">Temperature (°C)</option><option value="PRECTOTCORR">Corrected precipitation (mm/day)</option><option value="RH2M">Relative humidity (%)</option><option value="WS10M">Wind speed (m/s)</option></select></label>
+<fieldset><legend>Region A</legend><label>Study area<select id="preset-a"></select></label><div class="bounds-fields" id="bounds-a"></div><button type="button" id="draw-a">Draw region A</button></fieldset>
+<fieldset><legend>Region B</legend><label>Study area<select id="preset-b"></select></label><div class="bounds-fields" id="bounds-b"></div><button type="button" id="draw-b">Draw region B</button></fieldset>
+<button type="submit">Update comparison</button><p id="region-status" role="status"></p>
+</form></section>
+<section class="panel" aria-label="Regional results">
+<div class="research-heading"><h2>Annual comparison · 1995–2024</h2><span id="result-variable" class="region-meta"></span></div>
+<div class="region-summary" id="region-summary"></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Series</th><th scope="col">30-year mean</th><th scope="col">Trend / decade</th><th scope="col">Approx. 95% HAC interval</th></tr></thead><tbody id="region-trends"></tbody></table></div>
+<ul class="compare-legend"><li id="legend-a">Region A</li><li id="legend-b">Region B</li></ul>
+<svg id="compare-chart" viewBox="0 0 600 220" role="img" aria-labelledby="compare-chart-title compare-chart-desc"></svg>
+<details><summary>Annual values and coverage</summary><div class="table-scroll"><table><thead><tr><th scope="col">Year</th><th scope="col">A</th><th scope="col">B</th><th scope="col">B − A</th><th scope="col">A coverage (%)</th><th scope="col">B coverage (%)</th></tr></thead><tbody id="annual-rows"></tbody></table></div></details>
+<div class="compare-actions"><button type="button" id="region-csv">Download annual CSV</button><button type="button" id="region-json">Download analysis JSON</button></div>
+<p class="intro-text">Full represented-area coverage is required for each annual value. Trends use OLS and approximate Newey–West HAC intervals. <a href="../docs/CANADA_REGIONS.md">Methods, dataset provenance and limitations</a></p>
+</section></main>
+<footer class="site-footer"><div class="site-footer-inner"><span>Canada regional research · NASA POWER / MERRA-2</span><a href="../docs/CANADA_REGIONS.md">Research methods</a></div></footer>
+</body></html>

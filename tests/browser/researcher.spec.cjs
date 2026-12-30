@@ -229,3 +229,40 @@ test("Canada map variables, masks, and research report", async ({page}) => {
   expect(html).toContain("NASA POWER");
   expect(html).toContain("<svg");
 });
+
+
+test("Canada custom regions compare all variables and export exact bounds", async ({page}) => {
+  await page.goto("/");
+  await navigate(page, "Canada Regions");
+  await expect(page.locator("#region-trends tr")).toHaveCount(3);
+  for(const variable of ["PRECTOTCORR","RH2M","WS10M","T2M"]){
+    await page.locator("#region-variable").selectOption(variable);
+    const report=JSON.parse(await download(page,"Download analysis JSON"));
+    expect(report.variable).toBe(variable);
+    expect(report.rows).toHaveLength(30);
+    expect(report.trends.every(t=>t!==null)).toBe(true);
+    expect(report.first.weights.length).toBeGreaterThan(0);
+    expect(report.variable_sha256).toMatch(/^[a-f0-9]{64}$/);
+  }
+  await page.locator("#preset-a").selectOption("Prairies");
+  await page.locator("#a-north").fill("54.5");
+  await expect(page.locator("#region-json")).toBeDisabled();
+  await page.getByRole("button",{name:"Update comparison"}).click();
+  let report=JSON.parse(await download(page,"Download analysis JSON"));
+  expect(report.first.bounds.north).toBe(54.5);
+  const annual=csv(await download(page,"Download annual CSV"));
+  expect(annual).toHaveLength(30);
+  expect(Number(annual[0].a)).toBeCloseTo(report.rows[0].a,10);
+  await page.locator("#fit-grid").click();
+  await page.locator("#draw-b").click();
+  const map=await page.locator("#regions-map").boundingBox();
+  await page.mouse.click(map.x+map.width*.42,map.y+map.height*.37);
+  await page.mouse.click(map.x+map.width*.58,map.y+map.height*.63);
+  await expect(page.locator("#preset-b")).toHaveValue("custom");
+  report=JSON.parse(await download(page,"Download analysis JSON"));
+  expect(report.second.bounds.north).toBeGreaterThan(report.second.bounds.south);
+  await page.locator("#b-north").fill("35");
+  await expect(page.locator("#region-json")).toBeDisabled();
+  await page.getByRole("button",{name:"Update comparison"}).click();
+  await expect(page.locator("#region-json")).toBeDisabled();
+});

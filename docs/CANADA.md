@@ -1,5 +1,7 @@
 # Canadian climate explorer
 
+For custom geographic rectangles across the native grid, use [Canada regional research](CANADA_REGIONS.md).
+
 Canada uses NASA POWER's native MERRA-2 annual UTC grid, 0.5° latitude by
 0.625° longitude, for 1995–2024. The Ontario Regions page retains its published
 NASA M2TMNXSLV centre-based rectangular study series.
