@@ -32,6 +32,8 @@ PUBLISH_FILES = (
     "explorer/site.css", "explorer/site.js", "explorer/github-mark.svg",
     "explorer/compare.html", "explorer/research.css", "explorer/compare-core.js",
     "explorer/compare-chart.js", "explorer/compare.js",
+    "explorer/canada-regions.html", "explorer/canada-regions.css", "explorer/canada-regions.js",
+    "explorer/canada-regions-core.js", "explorer/canada-grid-data.js", "docs/CANADA_REGIONS.md",
     "explorer/canada.html", "explorer/canada.css", "explorer/canada.js", "explorer/canada-data.js", "docs/CANADA.md",
     "explorer/regions.html", "explorer/regions.css", "explorer/regions-core.js", "explorer/regions.js", "docs/REGION_RESEARCH.md",
     "explorer/seasonal.html", "explorer/seasonal.js", "explorer/seasonal-core.js",

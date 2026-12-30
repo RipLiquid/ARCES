@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0 — Canada regional research (preview)
+
+- Compare custom geographic rectangles across the native Canadian POWER grid, with four climate variables, ellipsoidal area weights, annual trends, coverage and reproducible CSV/JSON exports.
+
 ## 0.8.0 — Canadian climate explorer (preview)
 
 - Canadian province and territory comparisons, boundary-overlap weighting, mapped land and water masks, four climate variables and downloadable research reports.
