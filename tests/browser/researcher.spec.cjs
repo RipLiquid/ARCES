@@ -19,8 +19,13 @@ function csv(text) {
 }
 
 async function navigate(page, name) {
-  await page.getByRole("button", {name: "Pages", exact: true}).click();
-  await page.getByRole("navigation", {name: "Main navigation"}).getByRole("link", {name, exact: true}).click();
+  const nav = page.getByRole("navigation", {name: "Main navigation"});
+  const mobile = nav.getByRole("button", {name: "Tools", exact: true});
+  if (await mobile.isVisible()) await mobile.click();
+  const groups = {"Ontario Regions": "Geography", Canada: "Geography", "Canada Regions": "Geography",
+    Seasons: "Climate", "Heat Extremes": "Climate", Stations: "Research", "Case Study": "Research"};
+  if (groups[name]) await nav.getByRole("button", {name: groups[name], exact: true}).click();
+  await nav.getByRole("link", {name, exact: true}).click();
 }
 
 function average(values) {
@@ -141,18 +146,21 @@ test("station and heat downloads reflect the chosen research controls", async ({
   expect(summary.hotDays).toBe(observed.filter(row => Number(row.maximum_c) > result.threshold_c).length);
 });
 
-test("shared pages menu and map details update through the main explorer", async ({page}) => {
+test("grouped navigation and map details update through the main explorer", async ({page}) => {
   await page.goto("/");
-  const pages = page.getByRole("button", {name: "Pages", exact: true});
-  await pages.focus();
-  await page.keyboard.press("Enter");
-  await expect(pages).toHaveAttribute("aria-expanded", "true");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", {name: "Explorer", exact: true})).toBeFocused();
+  const geography = page.getByRole("button", {name: "Geography", exact: true});
   await expect(page.getByRole("link", {name: "Explorer", exact: true})).toHaveAttribute("aria-current", "page");
+  await geography.focus();
+  await page.keyboard.press("Enter");
+  await expect(geography).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", {name: "Ontario Regions", exact: true})).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(pages).toBeFocused();
-  await expect(pages).toHaveAttribute("aria-expanded", "false");
+  await expect(geography).toBeFocused();
+  await expect(geography).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", {name: "Map display options"}).click();
+  await expect(page.getByRole("switch", {name: /OLED mode/})).toBeVisible();
+  await page.getByRole("button", {name: "Map display options"}).click();
 
   const details = page.getByRole("region", {name: "Map details"});
   await expect(details).toContainText("Near Toronto");
@@ -174,7 +182,7 @@ test("shared pages menu and map details update through the main explorer", async
 
 test("regional drawing, coverage and reproducible downloads", async ({page}) => {
   await page.goto("/");
-  await navigate(page, "Regions");
+  await navigate(page, "Ontario Regions");
   await expect(page.locator("#region-trends tr")).toHaveCount(3);
   let report=JSON.parse(await download(page,"Download analysis JSON"));
   expect(report.rows).toHaveLength(30);
@@ -265,4 +273,31 @@ test("Canada custom regions compare all variables and export exact bounds", asyn
   await expect(page.locator("#region-json")).toBeDisabled();
   await page.getByRole("button",{name:"Update comparison"}).click();
   await expect(page.locator("#region-json")).toBeDisabled();
+});
+
+test("Display owns the OLED preference and grouped navigation works on mobile", async ({page}) => {
+  await page.goto("/");
+  await expect(page.locator("[data-oled-toggle]")).toHaveCount(1);
+  await expect(page.locator("[data-oled-toggle]")).toBeHidden();
+  await page.getByRole("button", {name: "Map display options"}).click();
+  await page.getByRole("switch", {name: /OLED mode/}).check();
+  await expect(page.locator("html")).toHaveClass(/oled/);
+  await navigate(page, "Canada Regions");
+  await expect(page.getByRole("button", {name: "Geography", exact: true})).toHaveAttribute("data-current-section", "");
+  await expect(page.locator("html")).toHaveClass(/oled/);
+  await page.getByRole("button", {name: "Display", exact: true}).click();
+  await expect(page.getByRole("switch", {name: /OLED mode/})).toBeChecked();
+  await page.getByRole("switch", {name: /OLED mode/}).uncheck();
+  await expect(page.locator("html")).not.toHaveClass(/oled/);
+  await page.setViewportSize({width: 390, height: 844});
+  const mobile = page.getByRole("button", {name: "Tools", exact: true});
+  await expect(mobile).toBeVisible();
+  await mobile.click();
+  const climate = page.getByRole("button", {name: "Climate", exact: true});
+  await climate.click();
+  await expect(page.getByRole("link", {name: "Heat Extremes", exact: true})).toBeVisible();
+  await page.getByRole("link", {name: "Heat Extremes", exact: true}).click();
+  await expect(page.getByRole("button", {name: "Tools", exact: true})).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("html")).not.toHaveClass(/oled/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

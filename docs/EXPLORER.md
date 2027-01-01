@@ -44,9 +44,13 @@ must be verified after deployment. See `docs/SECURITY_REVIEW.md` before publishi
 
 ## Controls
 
-- **Pages:** open the shared dropdown to go to Explorer, Compare, Seasons,
-  Stations, Heat Extremes, or the case study. Use Tab to move through the links
-  and Escape to close the dropdown. OLED mode is available in the same menu.
+- **Navigation:** Explorer and Compare are direct links. Geography contains
+  Ontario Regions, Canada and Canada Regions; Climate contains Seasons and
+  Heat Extremes; Research contains Stations and the Case Study. On smaller
+  screens, open Tools to reveal the same navigation.
+- **Display:** OLED mode is inside the Explorer map Display panel. Other
+  research pages provide a Display menu in the header. Use Tab to move through
+  controls and Escape to close dropdowns.
 - **Temperature:** complete, calendar-day-weighted annual means in °C. Scrub the
   slider, use keyboard arrow/Home/End keys, or press Play. Playback stops at the
   final year and pauses when the browser tab is hidden. Speed changes take effect
